@@ -1,0 +1,19 @@
+# 本地论文书库（走 Google Drive 同步，不入 Git）
+library/
+
+# 本地母体/离线版、脚本与各类压缩包（避免误传至 GitHub Pages）
+ubr-matrix*.html
+ubr-codex*.html
+ubr-leaf*.html
+updates/
+*.zip
+*.bat
+
+# Windows / Python / 系统临时文件
+desktop.ini
+Thumbs.db
+.DS_Store
+__pycache__/
+*.pyc
+*.tmp
+*.bak
