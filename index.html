@@ -7,7 +7,7 @@
 <meta content="2.6.0" name="reader-engine-version"/>
 <meta content="atlas" name="reader-tier"/>
 <meta content="1.1.2" name="paper-schema-version"/>
-<meta content="2026-12-19 15:42" name="reader-built-at"/>
+<meta content="2026-12-19 16:11" name="reader-built-at"/>
 <meta content="atlas-shell_v260" name="paper-doc-uid"/>
 <link href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20x%3D'6'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%2F%3E%3Crect%20x%3D'35'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%20fill-opacity%3D'0.58'%2F%3E%3C%2Fsvg%3E" id="app-favicon" rel="icon" type="image/svg+xml"/>
 <title>Universal Bilingual Reader</title>
@@ -4810,7 +4810,7 @@
 <button class="pill-btn" id="btn-do-export-zip" style="flex-shrink:0;">导出 ZIP</button>
 </div>
 </div>
-<div class="export-card-desc">导出包含 doc.json（schema v<span data-bind-ver="schema">1.1.2</span>）、assets/ 原图及批注的压缩包，适合归档或直接放入 GitHub Pages。</div>
+<div class="export-card-desc">导出包含 doc.json（schema v<span data-bind-ver="schema">1.1.2</span>）、assets/ 原图及批注的压缩包，适合本地归档或同步至个人书库。</div>
 <div class="export-card-options">
 <div class="export-opt-grid">
 <label class="export-opt-item" id="lbl-bundle-offline-zip">
@@ -4838,7 +4838,7 @@
 </div>
 <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
 <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;">
-          连接你自己的 Google Drive <code>library/</code> 文件夹（仅申请 <code>drive.readonly</code> 只读权限）。配置只保存在本机浏览器 <code>localStorage</code>，绝不上传或修改云端文件。
+          配置并连接个人 Google Drive 书库目录（仅申请 <code>drive.readonly</code> 只读权限）。参数仅存储于当前浏览器 <code>localStorage</code>，不会向云端写入或修改任何文件。
         </div>
 <div class="bf-field">
 <label class="bf-label" for="gdrive-client-id-input">OAuth Client ID</label>
@@ -4850,7 +4850,7 @@
 </div>
 <div id="gdrive-config-err" style="display:none;padding:7px 9px;border-radius:6px;border:1px solid var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-size:12px;line-height:1.5;"></div>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;">
-<button class="pill-btn" id="btn-gdrive-clear-cfg" style="color:var(--text-muted);" type="button">清除配置</button>
+<button class="pill-btn" id="btn-gdrive-clear-cfg" style="color:var(--text-muted);" type="button">恢复默认配置</button>
 <div style="display:flex;gap:8px;">
 <button class="pill-btn" data-close-modal="modal-gdrive-config" type="button">取消</button>
 <button class="pill-btn primary" id="btn-gdrive-save-connect" type="button">保存并连接</button>
@@ -8796,10 +8796,19 @@
         document.title = "Universal Bilingual Reader";
         const badgeText = document.getElementById("topbar-paper-id-text") || document.getElementById("topbar-paper-id");
         if (badgeText) badgeText.textContent = "Catalog";
-        if (pushClearUrl && location.search && location.protocol !== "file:") {
-          const u = new URL(location.href);
-          u.searchParams.delete("doc");
-          history.pushState({ catalog: true }, "", u.toString());
+        if (pushClearUrl) {
+          try {
+            if (location.protocol === "file:") {
+              if (/^#(local|gdrive)=/.test(location.hash || "")) {
+                history.replaceState(null, "", location.href.split("#")[0]);
+              }
+            } else {
+              const u = new URL(location.href);
+              u.searchParams.delete("doc");
+              if (/^#(local|gdrive)=/.test(u.hash || "")) u.hash = "";
+              history.pushState({ catalog: true }, "", u.toString());
+            }
+          } catch {}
         }
         const container = document.getElementById("blocks-container");
         if (!container) return;
@@ -8855,19 +8864,19 @@
             actionBtns.push(`<button id="btn-cat-disconnect-gdrive" class="pill-btn" type="button">断开云盘</button>`);
           } else if (hasGdrive && !hasLocalFs) {
             // Pure Web Atlas shell
-            subTitle = "个人云盘双语馆藏";
+            subTitle = "云端只读双语书库";
             descHtml = gdriveConfigured
-              ? `已保存云盘配置（文件夹：<code>${escHtml(gdriveCfg.folderName || gdriveCfg.folderId)}</code>）。点击下方按钮完成 Google 只读授权即可载入书库。`
-              : "当前为纯 Web 只读外壳（Atlas）。请先配置你的 Google Cloud OAuth Client ID 与 Google Drive <code>library/</code> 文件夹链接。";
+              ? `已保存云端书库配置（目标目录：<code>${escHtml(gdriveCfg.folderName || gdriveCfg.folderId)}</code>）。点击下方按钮完成 Google 账号只读授权即可载入书库。`
+              : "当前为纯 Web 只读外壳（Atlas）。请先配置 Google Cloud OAuth Client ID 与 Google Drive 书库文件夹链接。";
             actionBtns.push(`<button id="btn-cat-connect-gdrive" class="pill-btn primary" type="button">${gdriveConfigured ? "连接 Google Drive 书库" : "配置并连接 Google Drive"}</button>`);
             if (gdriveConfigured) actionBtns.push(`<button id="btn-cat-config-gdrive" class="pill-btn" type="button">修改配置</button>`);
-            footNote = "仅申请 drive.readonly 只读权限，不会修改云盘文件；凭据仅保存在本机浏览器 localStorage。";
+            footNote = "系统仅申请 drive.readonly 只读权限，不会修改或上传任何云端文件；配置信息仅保存在当前浏览器的 localStorage 中。";
           } else {
             // Codex (local_fs only) or Matrix (local_fs + gdrive)
             subTitle = isHttpOrigin ? "双语书库工作台" : "离线本地书库";
             descHtml = hasGdrive
-              ? "你可以直接挂载本地 <code>library/</code> 文件夹（离线读写），或在 HTTPS / localhost 环境下只读连接 Google Drive 书库。"
-              : "当前处于本地离线环境，你可以直接挂载本地 <code>library/</code> 文件夹，免服务器浏览并切换全部双语资源包。";
+              ? "可挂载本地 <code>library/</code> 目录进行离线精读与批注，亦可在 HTTPS 或 localhost 环境下只读连接 Google Drive 云端书库。"
+              : "当前运行于本地离线模式，可直接挂载本地 <code>library/</code> 目录以浏览并切换全部双语文献资源包。";
             if (savedHandle) {
               actionBtns.push(`<button id="btn-cat-restore-local" class="pill-btn primary" type="button">恢复上次书库（${escHtml(savedHandle.name || "本地文件夹")}）</button>`);
             }
@@ -8877,7 +8886,7 @@
             if (hasGdrive) {
               actionBtns.push(`<button id="btn-cat-connect-gdrive" class="pill-btn" type="button">${gdriveConfigured ? "连接 Google Drive" : "配置 Google Drive"}</button>`);
             }
-            footNote = "本地挂载支持桌面 Chrome / Edge（File System Access API，可记忆目录与一键刷新）；Google Drive OAuth 需在 https:// 或 http://localhost 下使用。";
+            footNote = "本地挂载支持桌面端 Chrome / Edge（基于 File System Access API，支持目录记忆与原地写回）；Google Drive 授权需运行于 https:// 或 http://localhost 环境。";
           }
 
           container.innerHTML = `
@@ -9012,26 +9021,32 @@
 
         let sourceChipHtml = "";
         let headerSub = "中英双语精读馆藏";
+        let noticeBannerHtml = "";
         if (activeSrc === "local_fs") {
-          headerSub = "本地挂载双语馆藏";
+          headerSub = "本地双语书库";
           const outdatedLocalItems = localMountMode === "fsa"
             ? localCatalogItems.filter(it => (it._localType === "fsa-zip" || it._localType === "fsa-dir") && it.schemaVersion && it.schemaVersion !== SCHEMA_VERSION)
             : [];
           sourceChipHtml = `<div class="catalog-local-chip is-mounted">
-            <span><strong>${escHtml(localFolderName)}</strong></span>
+            <span><strong>本地 · ${escHtml(localFolderName)}</strong></span>
             ${outdatedLocalItems.length ? `<button id="btn-cat-upgrade-all" class="pill-btn" type="button" title="将书库中全部旧协议资源包原地升级至 v${escHtml(SCHEMA_VERSION)}">升级旧协议 (${outdatedLocalItems.length})</button>` : ""}
             ${localMountMode === "fsa" ? `<button id="btn-cat-refresh-local" class="pill-btn" type="button">刷新</button>` : ""}
             <button id="btn-cat-mount-local" class="pill-btn" type="button">更换</button>
-            <button id="btn-cat-unmount-local" class="pill-btn" type="button">退出</button>
+            <button id="btn-cat-unmount-local" class="pill-btn" type="button">断开</button>
           </div>`;
         } else if (activeSrc === "gdrive") {
-          headerSub = "Google Drive 只读双语馆藏";
+          headerSub = "云端只读双语书库";
           sourceChipHtml = `<div class="catalog-local-chip is-mounted">
-            <span><strong>云盘 · ${escHtml(gdriveFolderName || "Google Drive")}</strong></span>
+            <span><strong>云端 · ${escHtml(gdriveFolderName || "Google Drive")}</strong></span>
             <button id="btn-cat-refresh-gdrive" class="pill-btn" type="button">刷新</button>
             <button id="btn-cat-config-gdrive" class="pill-btn" type="button">配置</button>
             <button id="btn-cat-disconnect-gdrive" class="pill-btn" type="button">断开</button>
           </div>`;
+          if (typeof gdriveHasCatalog !== "undefined" && !gdriveHasCatalog) {
+            noticeBannerHtml = `<div style="margin:0 0 12px;padding:9px 12px;border-radius:8px;border:1px solid var(--accent-ring);background:var(--accent-soft);color:var(--text-secondary);font-size:12.5px;line-height:1.55;">
+              <strong style="color:var(--accent);">未检测到云端索引文件（catalog.json）</strong>：当前书架仅按文件名兜底展示，暂不含中文标题、摘要与分类标签。请在本地运行 <code>sync_ubr.bat</code> 并等待 Google Drive 同步完成后点击右上角「刷新」。
+            </div>`;
+          }
         }
 
         container.innerHTML = `
@@ -9043,6 +9058,7 @@
               </div>
               ${sourceChipHtml}
             </div>
+            ${noticeBannerHtml}
             <div class="catalog-toolbar">
               <input id="catalog-search-input" class="catalog-search" type="search" placeholder="搜索标题、作者、来源或标签..." value="${escHtml(catalogSearchQ)}" autocomplete="off">
               <select id="catalog-sort-select" class="catalog-sort" aria-label="排序">
@@ -9387,6 +9403,19 @@
             return;
           }
         }
+        if (hasGdrive) {
+          const gdriveHashMatch = location.hash && location.hash.match(/^#gdrive=(.+)$/);
+          if (gdriveHashMatch) {
+            pendingGdriveFileId = decodeURIComponent(gdriveHashMatch[1]);
+          }
+          if (restoreGdriveSessionToken()) {
+            (async () => {
+              const ok = await restoreGdriveSessionAndDoc();
+              if (!ok && !hasEmbeddedPaper) renderSiteCatalogHome(false);
+            })();
+            return;
+          }
+        }
         if (!hasEmbeddedPaper) {
           renderSiteCatalogHome(false);
         }
@@ -9398,13 +9427,46 @@
       /* @FEAT_START:gdrive */
       // === Google Drive Read-Only Provider (GIS OAuth2 + Drive API v3) ===
       const NS_GDRIVE = "ubr_v1:gdrive_config";
+      const NS_GDRIVE_SESSION = "ubr_v1:gdrive_session_token";
+      const DEFAULT_GDRIVE_CONFIG = {
+        clientId: "71229769095-h1p73g7r0nd1g1g39l5u4aelu1equluh.apps.googleusercontent.com",
+        folderUrl: "https://drive.google.com/drive/folders/1PaY66QAf1koZc2oivyRKKx0Vn33vcEci",
+        folderId: "1PaY66QAf1koZc2oivyRKKx0Vn33vcEci",
+        folderName: "library"
+      };
       const GDRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
       let gdriveAccessToken = "";
       let gdriveTokenExpiresAt = 0;
       let gdriveConnected = false;
       let gdriveFolderName = "";
       let gdriveCatalogItems = [];
+      let gdriveHasCatalog = false;
+      let pendingGdriveFileId = "";
       let gdriveGisLoadPromise = null;
+
+      function saveGdriveSessionToken(token, expiresAt) {
+        try {
+          sessionStorage.setItem(NS_GDRIVE_SESSION, JSON.stringify({ token, expiresAt }));
+        } catch {}
+      }
+
+      function clearGdriveSessionToken() {
+        try { sessionStorage.removeItem(NS_GDRIVE_SESSION); } catch {}
+      }
+
+      function restoreGdriveSessionToken() {
+        try {
+          const raw = sessionStorage.getItem(NS_GDRIVE_SESSION);
+          if (!raw) return false;
+          const obj = JSON.parse(raw);
+          if (obj && obj.token && Number(obj.expiresAt) > Date.now() + 15000) {
+            gdriveAccessToken = String(obj.token);
+            gdriveTokenExpiresAt = Number(obj.expiresAt);
+            return true;
+          }
+        } catch {}
+        return false;
+      }
 
       function parseGdriveFolderId(raw) {
         const s = String(raw || "").trim();
@@ -9420,16 +9482,19 @@
       function loadGdriveConfig() {
         try {
           const raw = safeStorage.get(NS_GDRIVE);
-          if (!raw) return null;
-          const obj = JSON.parse(raw);
-          if (!obj || typeof obj !== "object") return null;
-          return {
-            clientId: String(obj.clientId || "").trim(),
-            folderUrl: String(obj.folderUrl || "").trim(),
-            folderId: String(obj.folderId || parseGdriveFolderId(obj.folderUrl || "")).trim(),
-            folderName: String(obj.folderName || "").trim()
-          };
-        } catch { return null; }
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && typeof obj === "object" && (obj.clientId || obj.folderId || obj.folderUrl)) {
+              return {
+                clientId: String(obj.clientId || DEFAULT_GDRIVE_CONFIG.clientId).trim(),
+                folderUrl: String(obj.folderUrl || DEFAULT_GDRIVE_CONFIG.folderUrl).trim(),
+                folderId: String(obj.folderId || parseGdriveFolderId(obj.folderUrl || "") || DEFAULT_GDRIVE_CONFIG.folderId).trim(),
+                folderName: String(obj.folderName || DEFAULT_GDRIVE_CONFIG.folderName).trim()
+              };
+            }
+          }
+        } catch {}
+        return Object.assign({}, DEFAULT_GDRIVE_CONFIG);
       }
 
       function saveGdriveConfig(cfg) {
@@ -9467,7 +9532,7 @@
 
       async function requestGdriveToken(clientId, promptMode) {
         if (location.protocol === "file:") {
-          throw new Error("Google OAuth 不支持 file:// 协议，请在 GitHub Pages（https://）或 http://localhost 下使用云盘功能。");
+          throw new Error("Google OAuth 无法在 file:// 协议下运行，请通过 HTTPS 站点或 http://localhost 访问。");
         }
         await loadGoogleGisScript();
         return new Promise((resolve, reject) => {
@@ -9487,6 +9552,7 @@
                 gdriveAccessToken = resp.access_token;
                 const ttl = Number(resp.expires_in) || 3600;
                 gdriveTokenExpiresAt = Date.now() + Math.max(60, ttl - 60) * 1000;
+                saveGdriveSessionToken(gdriveAccessToken, gdriveTokenExpiresAt);
                 resolve(gdriveAccessToken);
               },
               error_callback: (err) => {
@@ -9520,6 +9586,7 @@
         if (res.status === 401) {
           gdriveAccessToken = "";
           gdriveTokenExpiresAt = 0;
+          clearGdriveSessionToken();
           throw new Error("Google Drive 授权已过期，请点击「刷新」或重新连接。");
         }
         if (!res.ok) {
@@ -9531,6 +9598,52 @@
           throw new Error(`Google Drive API 请求失败（HTTP ${res.status}）${detail}`);
         }
         return asBuffer ? res.arrayBuffer() : res.json();
+      }
+
+      async function gdriveFetchWithProgress(url, totalHint, onProgress) {
+        const token = await ensureGdriveToken(false);
+        const res = await fetch(url, {
+          headers: { Authorization: "Bearer " + token },
+          cache: "no-cache"
+        });
+        if (res.status === 401) {
+          gdriveAccessToken = "";
+          gdriveTokenExpiresAt = 0;
+          clearGdriveSessionToken();
+          throw new Error("Google Drive 授权已过期，请点击「重新授权」后重试。");
+        }
+        if (!res.ok) {
+          let detail = "";
+          try {
+            const j = await res.json();
+            detail = (j && j.error && j.error.message) ? ("：" + j.error.message) : "";
+          } catch {}
+          throw new Error(`Google Drive API 请求失败（HTTP ${res.status}）${detail}`);
+        }
+        const cl = Number(res.headers.get("Content-Length")) || Number(totalHint) || 0;
+        if (!res.body || typeof res.body.getReader !== "function") {
+          if (typeof onProgress === "function") onProgress(0, cl);
+          const buf = await res.arrayBuffer();
+          if (typeof onProgress === "function") onProgress(buf.byteLength, buf.byteLength);
+          return buf;
+        }
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          if (typeof onProgress === "function") onProgress(loaded, cl);
+        }
+        const merged = new Uint8Array(loaded);
+        let offset = 0;
+        for (const c of chunks) {
+          merged.set(c, offset);
+          offset += c.byteLength;
+        }
+        return merged.buffer;
       }
 
       async function fetchGdriveLibraryItems(folderId) {
@@ -9563,6 +9676,7 @@
 
         const matchedIds = new Set();
         const items = [];
+        let hasCatalog = false;
         if (catalogFile) {
           try {
             const buf = await gdriveFetch(
@@ -9571,6 +9685,7 @@
             );
             const raw = JSON.parse(new TextDecoder("utf-8").decode(buf));
             const rawItems = Array.isArray(raw) ? raw : (Array.isArray(raw.items) ? raw.items : []);
+            hasCatalog = true;
             for (const obj of rawItems) {
               if (!obj || typeof obj !== "object") continue;
               const fileStr = String(obj.file || obj.path || "").trim();
@@ -9593,6 +9708,7 @@
                 tags: normalizeCatalogTags(Array.isArray(obj.tags) ? obj.tags : []),
                 _gdriveFileId: gFile.id,
                 _gdriveType: entryType,
+                _gdriveSize: Number(gFile.size) || 0,
                 _gdriveName: gFile.name
               });
             }
@@ -9616,12 +9732,14 @@
             summary: "",
             tags: [],
             _gdriveFileId: f.id,
+            _gdriveType: "gdrive-zip",
+            _gdriveSize: Number(f.size) || 0,
             _gdriveName: f.name
           });
         }
 
         items.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(a.titleEn || "").localeCompare(String(b.titleEn || "")));
-        return { folderName, items };
+        return { folderName, items, hasCatalog };
       }
 
       function openGdriveConfigModal() {
@@ -9641,32 +9759,71 @@
           openGdriveConfigModal();
           return;
         }
-        showToast("正在连接 Google Drive 书库...", 2500);
+        showToast("正在连接 Google Drive 云端书库…", 2500);
         try {
           await ensureGdriveToken(Boolean(forcePrompt));
           const res = await fetchGdriveLibraryItems(cfg.folderId);
           gdriveFolderName = res.folderName;
           gdriveCatalogItems = res.items;
+          gdriveHasCatalog = Boolean(res.hasCatalog);
           gdriveConnected = true;
           if (typeof localMountMode !== "undefined") localMountMode = null;
           saveGdriveConfig(Object.assign({}, cfg, { folderName: res.folderName }));
-          showToast(`已连接云盘「${res.folderName}」（发现 ${res.items.length} 篇）`, 3200);
+          if (pendingGdriveFileId) {
+            const hit = res.items.find(x => x._gdriveFileId === pendingGdriveFileId);
+            pendingGdriveFileId = "";
+            if (hit) {
+              showToast(`已连接云端书库，正在恢复文献：${hit.titleEn || hit.file}`, 2800);
+              await loadGdriveCatalogItem(hit);
+              return;
+            }
+          }
+          showToast(`已连接 Google Drive 书库「${res.folderName}」（共载入 ${res.items.length} 篇文献）`, 3200);
           renderSiteCatalogHome(false);
         } catch (err) {
           showToast("连接 Google Drive 失败：" + err.message, 6000);
         }
       }
 
-      async function refreshGdriveLibrary() {
+      async function restoreGdriveSessionAndDoc() {
         const cfg = loadGdriveConfig();
-        if (!cfg || !cfg.folderId) { openGdriveConfigModal(); return; }
-        showToast("正在刷新 Google Drive 书库...", 2000);
+        if (!cfg || !cfg.folderId) return false;
         try {
           const res = await fetchGdriveLibraryItems(cfg.folderId);
           gdriveFolderName = res.folderName;
           gdriveCatalogItems = res.items;
+          gdriveHasCatalog = Boolean(res.hasCatalog);
           gdriveConnected = true;
-          showToast(`云盘已刷新：${res.items.length} 篇`, 2400);
+          if (typeof localMountMode !== "undefined") localMountMode = null;
+          if (pendingGdriveFileId) {
+            const hit = res.items.find(x => x._gdriveFileId === pendingGdriveFileId);
+            pendingGdriveFileId = "";
+            if (hit) {
+              await loadGdriveCatalogItem(hit);
+              return true;
+            }
+          }
+          renderSiteCatalogHome(false);
+          return true;
+        } catch {
+          clearGdriveSessionToken();
+          gdriveAccessToken = "";
+          gdriveTokenExpiresAt = 0;
+          return false;
+        }
+      }
+
+      async function refreshGdriveLibrary() {
+        const cfg = loadGdriveConfig();
+        if (!cfg || !cfg.folderId) { openGdriveConfigModal(); return; }
+        showToast("正在刷新 Google Drive 云端书库…", 2000);
+        try {
+          const res = await fetchGdriveLibraryItems(cfg.folderId);
+          gdriveFolderName = res.folderName;
+          gdriveCatalogItems = res.items;
+          gdriveHasCatalog = Boolean(res.hasCatalog);
+          gdriveConnected = true;
+          showToast(`云端书库已刷新（共 ${res.items.length} 篇文献）`, 2400);
           renderSiteCatalogHome(false);
         } catch (err) {
           showToast("刷新失败：" + err.message, 5500);
@@ -9677,9 +9834,11 @@
         gdriveConnected = false;
         gdriveAccessToken = "";
         gdriveTokenExpiresAt = 0;
+        clearGdriveSessionToken();
         gdriveCatalogItems = [];
+        gdriveHasCatalog = false;
         gdriveFolderName = "";
-        showToast("已断开 Google Drive 连接", 2200);
+        showToast("已断开 Google Drive 云端书库连接", 2200);
         renderSiteCatalogHome(false);
       }
 
@@ -9729,8 +9888,27 @@
       async function loadGdriveCatalogItem(item) {
         if (!item || !item._gdriveFileId) return;
         const container = document.getElementById("blocks-container");
+        const formatMb = (bytes) => bytes >= 1048576 ? ((bytes / 1048576).toFixed(2) + " MB") : ((bytes / 1024).toFixed(0) + " KB");
+        const setProgressUi = (stageText, pct, detailText) => {
+          const stEl = document.getElementById("gdrive-prog-stage");
+          const barEl = document.getElementById("gdrive-prog-bar");
+          const detEl = document.getElementById("gdrive-prog-detail");
+          if (stEl) stEl.textContent = stageText;
+          if (barEl && pct != null) barEl.style.width = Math.max(4, Math.min(100, pct)) + "%";
+          if (detEl) detEl.textContent = detailText || "";
+        };
         if (container) {
-          container.innerHTML = `<div style="padding:56px 20px;text-align:center;font-size:13.5px;color:var(--text-muted);">正在从 Google Drive 下载并载入：${escHtml(item.titleEn || item.file)} ...</div>`;
+          container.innerHTML = `
+            <div class="catalog-home">
+              <div class="catalog-empty-card" style="max-width:520px;margin:48px auto;text-align:left;">
+                <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:6px;line-height:1.45;">${escHtml(item.titleEn || item.file)}</div>
+                <div id="gdrive-prog-stage" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">正在连接 Google Drive 并请求文献资源包…</div>
+                <div style="height:6px;width:100%;border-radius:999px;background:var(--bg-subtle);overflow:hidden;border:1px solid var(--border-subtle);">
+                  <div id="gdrive-prog-bar" style="height:100%;width:8%;border-radius:999px;background:var(--accent);transition:width 0.16s ease;"></div>
+                </div>
+                <div id="gdrive-prog-detail" style="font-size:11.5px;color:var(--text-muted);margin-top:8px;font-family:var(--font-mono);">${item._gdriveSize ? ("资源包大小：" + formatMb(item._gdriveSize)) : "准备传输…"}</div>
+              </div>
+            </div>`;
         }
         try {
           let parsed = null;
@@ -9739,9 +9917,11 @@
           state.remoteAssetBase = "";
 
           if (item._gdriveType === "gdrive-dir") {
+            setProgressUi("正在读取云端目录结构…", 20, item.file);
             const children = await gdriveListFolderChildren(item._gdriveFileId);
             const docFile = children.find(f => f.name.toLowerCase() === "doc.json") || children.find(f => f.name.toLowerCase() === "paper.json");
-            if (!docFile) throw new Error("云盘子目录中未找到 doc.json");
+            if (!docFile) throw new Error("云端目录中未找到有效的 doc.json 文件。");
+            setProgressUi("正在下载文献正文数据…", 45, docFile.name);
             const docBuf = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docFile.id)}?alt=media&supportsAllDrives=true`, true);
             parsed = JSON.parse(new TextDecoder("utf-8").decode(docBuf));
             const annFile = children.find(f => f.name.toLowerCase() === "annotations.json");
@@ -9753,13 +9933,24 @@
             }
             const assetsDir = children.find(f => f.mimeType === "application/vnd.google-apps.folder" && f.name.toLowerCase() === "assets");
             if (assetsDir) {
+              setProgressUi("正在加载文献图表资源…", 75, "assets/");
               await collectGdriveFolderAssets(assetsDir.id, "assets", newAssets);
             }
+            setProgressUi("正在排版与渲染文献…", 96, "即将完成");
           } else {
-            const buf = await gdriveFetch(
+            const buf = await gdriveFetchWithProgress(
               `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(item._gdriveFileId)}?alt=media&supportsAllDrives=true`,
-              true
+              item._gdriveSize || 0,
+              (loaded, total) => {
+                if (total > 0) {
+                  const pct = Math.round((loaded / total) * 85);
+                  setProgressUi("正在从 Google Drive 下载文献资源包…", Math.max(8, pct), `${Math.min(100, Math.round((loaded / total) * 100))}%（${formatMb(loaded)} / ${formatMb(total)}）`);
+                } else {
+                  setProgressUi("正在从 Google Drive 下载文献资源包…", 45, `已接收 ${formatMb(loaded)}`);
+                }
+              }
             );
+            setProgressUi("下载完成，正在解压并渲染正文与图表…", 94, formatMb(buf.byteLength));
             const z = await parseRemoteZipBuffer(buf);
             parsed = z.parsed;
             newAssets = z.newAssets;
@@ -9772,6 +9963,9 @@
 
           currentSiteDocParam = item.docPath;
           if (typeof currentLocalItem !== "undefined") currentLocalItem = null;
+          try {
+            history.replaceState(null, "", location.href.split("#")[0] + "#gdrive=" + encodeURIComponent(item._gdriveFileId));
+          } catch {}
           const docKey = getDocSafeId(migrated.meta) || String(item.file || item._gdriveFileId).replace(/[^a-zA-Z0-9_-]/g, "_");
           NS_DOC = "ubr_v1:doc:" + docKey;
           state.assets = newAssets;
@@ -9822,7 +10016,7 @@
             });
             if (backBtn) backBtn.addEventListener("click", () => renderSiteCatalogHome(false));
           }
-          showToast("云盘加载失败：" + err.message, 5500);
+          showToast("云端文献载入失败：" + err.message, 5500);
         }
       }
 
@@ -9856,7 +10050,7 @@
             clearGdriveConfig();
             closeModal("modal-gdrive-config");
             disconnectGdriveLibrary();
-            showToast("已清除 Google Drive 本地配置", 2400);
+            showToast("已恢复默认 Google Drive 云端书库配置", 2400);
           });
         }
       }
@@ -13125,7 +13319,8 @@
             { label: "保留批注与划线", fn: sp => (sp.embedPaper && !sp.release) ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' },
             { label: "导入 ZIP / JSON", fn: sp => sp.features.includes("import") ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' },
             { label: "导出与向下派生", fn: sp => sp.features.includes("export") ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' },
-            { label: "站点目录与切书", fn: sp => sp.features.includes("site") ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' },
+            { label: "本地书库挂载", fn: sp => sp.features.includes("local_fs") ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' },
+            { label: "Google Drive 云端书库", fn: sp => sp.features.includes("gdrive") ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' },
             { label: "Dev Log 与协议提示词", fn: sp => sp.features.includes("devlog") ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' },
             { label: "代码压缩", fn: sp => (sp.compact || sp.release) ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' }
           ];
