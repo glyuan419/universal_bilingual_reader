@@ -7,7 +7,7 @@
 <meta content="2.6.0" name="reader-engine-version"/>
 <meta content="atlas" name="reader-tier"/>
 <meta content="1.1.2" name="paper-schema-version"/>
-<meta content="2026-12-19 14:41" name="reader-built-at"/>
+<meta content="2026-12-19 15:42" name="reader-built-at"/>
 <meta content="atlas-shell_v260" name="paper-doc-uid"/>
 <link href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20x%3D'6'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%2F%3E%3Crect%20x%3D'35'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%20fill-opacity%3D'0.58'%2F%3E%3C%2Fsvg%3E" id="app-favicon" rel="icon" type="image/svg+xml"/>
 <title>Universal Bilingual Reader</title>
@@ -4840,13 +4840,13 @@
 <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;">
           连接你自己的 Google Drive <code>library/</code> 文件夹（仅申请 <code>drive.readonly</code> 只读权限）。配置只保存在本机浏览器 <code>localStorage</code>，绝不上传或修改云端文件。
         </div>
-<div style="display:flex;flex-direction:column;gap:5px;">
-<label for="gdrive-client-id-input" style="font-size:12px;font-weight:600;color:var(--text-primary);">OAuth Client ID</label>
-<input autocomplete="off" class="catalog-search" id="gdrive-client-id-input" placeholder="例如：1234567890-xxxx.apps.googleusercontent.com" spellcheck="false" style="width:100%;" type="text"/>
+<div class="bf-field">
+<label class="bf-label" for="gdrive-client-id-input">OAuth Client ID</label>
+<input autocomplete="off" class="bf-input" id="gdrive-client-id-input" placeholder="例如：1234567890-xxxx.apps.googleusercontent.com" spellcheck="false" type="text"/>
 </div>
-<div style="display:flex;flex-direction:column;gap:5px;">
-<label for="gdrive-folder-input" style="font-size:12px;font-weight:600;color:var(--text-primary);">Google Drive 书库文件夹链接或 Folder ID</label>
-<input autocomplete="off" class="catalog-search" id="gdrive-folder-input" placeholder="粘贴 https://drive.google.com/drive/folders/... 或文件夹 ID" spellcheck="false" style="width:100%;" type="text"/>
+<div class="bf-field">
+<label class="bf-label" for="gdrive-folder-input">Google Drive 书库文件夹链接或 Folder ID</label>
+<input autocomplete="off" class="bf-input" id="gdrive-folder-input" placeholder="粘贴 https://drive.google.com/drive/folders/... 或文件夹 ID" spellcheck="false" type="text"/>
 </div>
 <div id="gdrive-config-err" style="display:none;padding:7px 9px;border-radius:6px;border:1px solid var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-size:12px;line-height:1.5;"></div>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;">
@@ -9552,10 +9552,12 @@
         } while (pageToken);
 
         const zipMap = new Map();
+        const folderMap = new Map();
         let catalogFile = null;
         for (const f of allFiles) {
           const low = String(f.name || "").toLowerCase();
           if (low === "catalog.json") catalogFile = f;
+          else if (f.mimeType === "application/vnd.google-apps.folder") folderMap.set(low, f);
           else if (low.endsWith(".zip")) zipMap.set(low, f);
         }
 
@@ -9572,12 +9574,14 @@
             for (const obj of rawItems) {
               if (!obj || typeof obj !== "object") continue;
               const fileStr = String(obj.file || obj.path || "").trim();
-              const baseName = fileStr.split("/").pop().toLowerCase();
-              const gFile = zipMap.get(baseName);
+              const cleanName = fileStr.replace(/\/+$/, "").split("/").pop().toLowerCase();
+              const isFolderKind = obj.kind === "folder" || fileStr.endsWith("/");
+              const gFile = isFolderKind ? (folderMap.get(cleanName) || zipMap.get(cleanName)) : (zipMap.get(cleanName) || folderMap.get(cleanName));
               if (!gFile) continue;
+              const entryType = (gFile.mimeType === "application/vnd.google-apps.folder") ? "gdrive-dir" : "gdrive-zip";
               matchedIds.add(gFile.id);
               items.push({
-                file: gFile.name,
+                file: entryType === "gdrive-dir" ? (gFile.name + "/") : gFile.name,
                 docPath: "gdrive:" + gFile.id,
                 titleEn: obj.titleEn || obj.title || gFile.name.replace(/\.zip$/i, ""),
                 titleZh: obj.titleZh || "",
@@ -9588,6 +9592,7 @@
                 summary: String(obj.summary || ""),
                 tags: normalizeCatalogTags(Array.isArray(obj.tags) ? obj.tags : []),
                 _gdriveFileId: gFile.id,
+                _gdriveType: entryType,
                 _gdriveName: gFile.name
               });
             }
@@ -9678,25 +9683,130 @@
         renderSiteCatalogHome(false);
       }
 
+      async function gdriveListFolderChildren(folderId) {
+        const out = [];
+        let pageToken = "";
+        do {
+          const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+          const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true`
+            + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
+          const data = await gdriveFetch(url, false);
+          if (Array.isArray(data.files)) out.push(...data.files);
+          pageToken = data.nextPageToken || "";
+        } while (pageToken);
+        return out;
+      }
+
+      function arrayBufferToBase64(buf) {
+        const bytes = new Uint8Array(buf);
+        const chunk = 0x8000;
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      async function collectGdriveFolderAssets(folderId, prefix, outAssets) {
+        const children = await gdriveListFolderChildren(folderId);
+        const mimeMap = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", pdf: "application/pdf" };
+        for (const f of children) {
+          const rel = prefix ? `${prefix}/${f.name}` : f.name;
+          if (f.mimeType === "application/vnd.google-apps.folder") {
+            await collectGdriveFolderAssets(f.id, rel, outAssets);
+          } else if (/\.(png|jpe?g|webp|gif|svg|pdf)$/i.test(f.name)) {
+            const buf = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.id)}?alt=media&supportsAllDrives=true`, true);
+            const ext = f.name.toLowerCase().split(".").pop();
+            if (ext === "svg") {
+              outAssets[rel] = encodeSvgDataUri(new TextDecoder("utf-8").decode(buf));
+            } else {
+              outAssets[rel] = `data:${mimeMap[ext] || "image/png"};base64,${arrayBufferToBase64(buf)}`;
+            }
+          }
+        }
+      }
+
       async function loadGdriveCatalogItem(item) {
         if (!item || !item._gdriveFileId) return;
         const container = document.getElementById("blocks-container");
         if (container) {
-          container.innerHTML = `<div style="padding:56px 20px;text-align:center;font-size:13.5px;color:var(--text-muted);">正在从 Google Drive 下载并解压：${escHtml(item.titleEn || item.file)} ...</div>`;
+          container.innerHTML = `<div style="padding:56px 20px;text-align:center;font-size:13.5px;color:var(--text-muted);">正在从 Google Drive 下载并载入：${escHtml(item.titleEn || item.file)} ...</div>`;
         }
         try {
-          const buf = await gdriveFetch(
-            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(item._gdriveFileId)}?alt=media&supportsAllDrives=true`,
-            true
-          );
-          const { parsed, newAssets, annData } = await parseRemoteZipBuffer(buf);
+          let parsed = null;
+          let newAssets = {};
+          let annData = null;
+          state.remoteAssetBase = "";
+
+          if (item._gdriveType === "gdrive-dir") {
+            const children = await gdriveListFolderChildren(item._gdriveFileId);
+            const docFile = children.find(f => f.name.toLowerCase() === "doc.json") || children.find(f => f.name.toLowerCase() === "paper.json");
+            if (!docFile) throw new Error("云盘子目录中未找到 doc.json");
+            const docBuf = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docFile.id)}?alt=media&supportsAllDrives=true`, true);
+            parsed = JSON.parse(new TextDecoder("utf-8").decode(docBuf));
+            const annFile = children.find(f => f.name.toLowerCase() === "annotations.json");
+            if (annFile) {
+              try {
+                const annBuf = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(annFile.id)}?alt=media&supportsAllDrives=true`, true);
+                annData = JSON.parse(new TextDecoder("utf-8").decode(annBuf));
+              } catch {}
+            }
+            const assetsDir = children.find(f => f.mimeType === "application/vnd.google-apps.folder" && f.name.toLowerCase() === "assets");
+            if (assetsDir) {
+              await collectGdriveFolderAssets(assetsDir.id, "assets", newAssets);
+            }
+          } else {
+            const buf = await gdriveFetch(
+              `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(item._gdriveFileId)}?alt=media&supportsAllDrives=true`,
+              true
+            );
+            const z = await parseRemoteZipBuffer(buf);
+            parsed = z.parsed;
+            newAssets = z.newAssets;
+            annData = z.annData;
+          }
+
+          const resVal = migrateAndValidatePaperData(parsed);
+          if (!resVal.ok) throw new Error(resVal.errors.join("；"));
+          const migrated = resVal.migrated;
+
           currentSiteDocParam = item.docPath;
           if (typeof currentLocalItem !== "undefined") currentLocalItem = null;
+          const docKey = getDocSafeId(migrated.meta) || String(item.file || item._gdriveFileId).replace(/[^a-zA-Z0-9_-]/g, "_");
+          NS_DOC = "ubr_v1:doc:" + docKey;
+          state.assets = newAssets;
+          state.paper = migrated;
+          state.notes = (annData && Array.isArray(annData.notes)) ? annData.notes : [];
+          state.annotations = (annData && Array.isArray(annData.annotations)) ? annData.annotations : [];
+          state.selectedBlockId = null;
+          state.highlightedTermId = null;
+          state.importedInMemory = false;
+          state.memoryDirty = false;
+          state.memoryDirtyWarned = false;
+
+          try {
+            const rawDoc = safeStorage.get(NS_DOC);
+            if (rawDoc) {
+              const saved = JSON.parse(rawDoc);
+              if (saved && saved.schema === "delta-v1") {
+                if (Array.isArray(saved.notes)) state.notes = saved.notes;
+                if (Array.isArray(saved.annotations)) state.annotations = saved.annotations;
+              }
+            }
+          } catch {}
+
           document.body.classList.remove("in-catalog-home");
-          const shell = document.getElementById("paper-shell");
-          if (shell) shell.classList.remove("is-catalog-home");
-          applyImportedPaper(parsed, newAssets, annData, { skipPersistence: true, preserveScroll: false });
-          showToast(`已载入：${item.titleEn || item.file}`, 2400);
+          const shellEl = document.getElementById("paper-shell");
+          if (shellEl) shellEl.classList.remove("is-catalog-home");
+          renderAll();
+          if (!restoreCurrentReadingPos()) {
+            const vp = document.getElementById("reader-viewport");
+            if (vp) vp.scrollTop = 0;
+          }
+          if (resVal.wasMigrated) {
+            showToast(`已将旧协议 v${resVal.incomingVer || "旧版"} 自动迁移并校验通过（v${SCHEMA_VERSION}）`, 4200);
+          }
+          renderSiteSwitcherList();
         } catch (err) {
           if (container) {
             container.innerHTML = `<div class="catalog-home"><div class="catalog-empty-card"><div style="color:var(--accent);font-size:13.5px;margin-bottom:10px;">云盘加载失败：${escHtml(err.message)}</div><div class="catalog-local-actions"><button id="btn-gdrive-retry-doc" class="pill-btn primary" type="button">重新授权并重试</button><button id="btn-gdrive-back-cat" class="pill-btn" type="button">返回书库</button></div></div></div>`;

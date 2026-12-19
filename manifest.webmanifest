@@ -1,7 +1,7 @@
 {
   "id": "/universal_bilingual_reader/",
   "name": "Universal Bilingual Reader",
-  "short_name": "Universal Bilingual Reader",
+  "short_name": "Bilingual Reader",
   "description": "Offline-first EN/ZH bilingual document & paper reader.",
   "start_url": "/universal_bilingual_reader/",
   "scope": "/universal_bilingual_reader/",
