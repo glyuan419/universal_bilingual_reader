@@ -27,7 +27,9 @@ jobs:
       - name: Stamp sw.js cache version with commit SHA
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
-          sed -i "s/const CACHE_NAME = "\([^"]*\)";/const CACHE_NAME = "\1-${SHORT_SHA}";/" sw.js
+          if [ -f sw.js ]; then
+            sed -i -E "s/ubr-pwa-[A-Za-z0-9._-]+/ubr-pwa-${SHORT_SHA}/g" sw.js
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
