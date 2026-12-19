@@ -1,4 +1,4 @@
-const CACHE_NAME = "ubr-pwa-v2.6.0";
+const CACHE_NAME = "ubr-pwa-v2.6.2";
 const SHELL_URLS = [
   "./",
   "./index.html",

@@ -1,22 +1,23 @@
 <!DOCTYPE html>
+<html lang="zh-CN" data-tier="atlas" data-theme="light" data-font-en="serif" data-font-zh="sans" style="--accent: #b31b1b; --accent-hover: #9b0303; --accent-soft: rgba(179, 27, 27, 0.08); --accent-ring: rgba(179, 27, 27, 0.25); --reader-scale: 1; --en-col-pct: 50%; --left-width: 316px; --right-width: 316px;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="reader-engine-version" content="2.6.2">
+  <meta name="reader-tier" content="atlas">
+  <meta name="paper-schema-version" content="1.1.2">
+  <meta name="reader-built-at" content="2026-12-19 17:19">
+  <meta name="paper-doc-uid" content="atlas-shell_v262">
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20x%3D'6'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%2F%3E%3Crect%20x%3D'35'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%20fill-opacity%3D'0.58'%2F%3E%3C%2Fsvg%3E">
+  <title>Universal Bilingual Reader</title>
 
-<html data-font-en="serif" data-font-zh="sans" data-theme="light" data-tier="atlas" lang="zh-CN" style="--accent: #b31b1b; --accent-hover: #9b0303; --accent-soft: rgba(179, 27, 27, 0.08); --accent-ring: rgba(179, 27, 27, 0.25); --reader-scale: 1; --en-col-pct: 50%; --left-width: 316px; --right-width: 316px;"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<meta content="#ffffff" name="theme-color"/>
-<meta content="2.6.0" name="reader-engine-version"/>
-<meta content="atlas" name="reader-tier"/>
-<meta content="1.1.2" name="paper-schema-version"/>
-<meta content="2026-12-19 16:11" name="reader-built-at"/>
-<meta content="atlas-shell_v260" name="paper-doc-uid"/>
-<link href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20x%3D'6'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%2F%3E%3Crect%20x%3D'35'%20y%3D'9'%20width%3D'23'%20height%3D'46'%20rx%3D'5'%20fill%3D'%23b31b1b'%20fill-opacity%3D'0.58'%2F%3E%3C%2Fsvg%3E" id="app-favicon" rel="icon" type="image/svg+xml"/>
-<title>Universal Bilingual Reader</title>
-<!-- KaTeX 0.16.11 & JSZip 3.10.1 (can be bundled offline via Export modal) -->
-<link data-ext-dep="katex-css" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet"/>
-<script data-ext-dep="katex-js" defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script data-ext-dep="katex-auto" defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script data-ext-dep="jszip-js" defer="" src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<style>
+  <!-- KaTeX 0.16.11 & JSZip 3.10.1 (can be bundled offline via Export modal) -->
+  <link data-ext-dep="katex-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script data-ext-dep="katex-js" defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script data-ext-dep="katex-auto" defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script data-ext-dep="jszip-js" defer="" src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <style>
     /* =====================================================================
        1. DESIGN TOKENS — Modeled after arXiv HTML (LaTeXML / ar5iv)
        ===================================================================== */
@@ -234,6 +235,7 @@
        3. TOP UTILITY BAR (arXiv HTML style)
        ===================================================================== */
     .topbar {
+      position: relative;
       height: var(--topbar-height);
       min-height: var(--topbar-height);
       background: var(--bg-header);
@@ -246,6 +248,26 @@
       overflow: visible;
       z-index: 60;
       user-select: none;
+    }
+    .topbar-progress-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .topbar-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+    body.in-catalog-home .topbar-progress-bar {
+      display: none !important;
     }
     .topbar::-webkit-scrollbar {
       display: none;
@@ -868,6 +890,22 @@
     .paper-shell.mode-en .col-header-bar,
     .paper-shell.mode-zh .col-header-bar,
     .paper-shell.mode-stacked .col-header-bar {
+      grid-template-columns: 1fr;
+    }
+    .paper-shell.mode-en .col-header-zh,
+    .paper-shell.mode-zh .col-header-en,
+    .paper-shell.mode-stacked .col-header-en {
+      display: none;
+    }
+    .paper-shell.mode-en .col-header-en {
+      border-right: none;
+    }
+    .paper-shell.mode-en .col-pct-readout,
+    .paper-shell.mode-zh .col-pct-readout,
+    .paper-shell.mode-stacked .col-pct-readout,
+    .paper-shell.mode-en .split-resizer,
+    .paper-shell.mode-zh .split-resizer,
+    .paper-shell.mode-stacked .split-resizer {
       display: none;
     }
 
@@ -876,6 +914,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .col-header-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+      transition: color 0.14s ease;
+    }
+    .col-header-title:hover {
+      color: var(--text-primary);
+    }
+    .col-pct-readout {
+      flex-shrink: 0;
+      color: var(--text-muted);
     }
 
     .col-header-cell:first-child {
@@ -2331,16 +2389,42 @@
       color: var(--bg-surface);
       border: none;
       border-radius: 999px;
-      padding: 7px 15px;
+      padding: 0;
       font-size: 12.5px;
       font-weight: 600;
       box-shadow: var(--shadow-md);
-      cursor: pointer;
-      align-items: center;
-      gap: 6px;
+      align-items: stretch;
+      overflow: hidden;
     }
     .ref-back-btn.visible {
       display: inline-flex;
+    }
+    .ref-back-jump,
+    .ref-back-close {
+      background: transparent;
+      color: inherit;
+      border: none;
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, opacity 0.14s ease;
+    }
+    .ref-back-jump {
+      padding: 7px 12px 7px 15px;
+      gap: 6px;
+    }
+    .ref-back-close {
+      padding: 7px 11px 7px 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12px;
+      opacity: 0.82;
+    }
+    .ref-back-jump:hover,
+    .ref-back-close:hover {
+      background: rgba(255, 255, 255, 0.14);
+      opacity: 1;
     }
 
     /* English-only Single-Column References Section */
@@ -2361,6 +2445,10 @@
     }
     .ref-item {
       position: relative;
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 8px;
+      align-items: baseline;
       padding: 6px 10px 6px 12px;
       margin-bottom: 4px;
       border-radius: 6px;
@@ -2373,6 +2461,22 @@
       scroll-margin-top: 60px;
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .ref-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .ref-arxiv-link {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent-ring);
+    }
+    .ref-arxiv-link:hover {
+      text-decoration: underline;
+    }
+    .catalog-pages {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
     }
     .blocks-container.enable-hover-hl .ref-item:hover {
       background: var(--bg-hover);
@@ -4489,557 +4593,753 @@
   </style>
 </head>
 <body class="is-site-context">
-<div class="app-shell">
-<!-- ==================== TOP BAR ==================== -->
-<header class="topbar">
-<div class="topbar-group topbar-left">
-<div class="site-nav-group visible" data-feature="library" id="site-nav-group">
-<a aria-label="返回书库" class="icon-btn site-nav-btn" data-home-mode="catalog" href="./index.html" id="btn-site-home" title="返回书库"><svg fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><polyline points="15 18 9 12 15 6"></polyline></svg><span class="site-nav-label">书库</span></a>
-</div>
-<span class="divider-v site-nav-sep" data-feature="library"></span>
-<div class="popover-anchor topbar-id-anchor">
-<button aria-expanded="false" aria-haspopup="menu" class="arxiv-id-badge" id="topbar-paper-id" title="当前文档（点击切换文献）" type="button">
-<span id="topbar-paper-id-text">LaTeX</span>
-<svg aria-hidden="true" class="topbar-id-caret" fill="none" height="11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24" width="11"><polyline points="6 9 12 15 18 9"></polyline></svg>
-</button>
-<div aria-label="切换文献" class="popover-panel" data-feature="library" id="site-switcher-popover" role="menu" style="width:min(320px, calc(100vw - 24px));left:0;right:auto;">
-<div class="pop-section-title" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-<span id="site-switcher-heading">书库目录</span>
-<span style="display:inline-flex;align-items:center;gap:8px;">
+  <div class="app-shell">
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="topbar">
+      <div class="topbar-group topbar-left">
+        <div id="site-nav-group" class="site-nav-group visible" data-feature="library">
+          <a id="btn-site-home" class="icon-btn site-nav-btn" href="./index.html" title="返回书库" aria-label="返回书库" data-home-mode="catalog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg><span class="site-nav-label">书库</span></a>
+        </div>
+        <span class="divider-v site-nav-sep" data-feature="library"></span>
+        <div class="popover-anchor topbar-id-anchor">
+          <button id="topbar-paper-id" class="arxiv-id-badge" type="button" title="当前文档（点击切换文献）" aria-haspopup="menu" aria-expanded="false">
+            <span id="topbar-paper-id-text">LaTeX</span>
+            <svg class="topbar-id-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="site-switcher-popover" data-feature="library" class="popover-panel" style="width:min(320px, calc(100vw - 24px));left:0;right:auto;" role="menu" aria-label="切换文献">
+            <div class="pop-section-title" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span id="site-switcher-heading">书库目录</span>
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <button id="btn-switcher-mount-local" data-feature="local_fs" class="text-link-btn" type="button" style="font-size:11px;">挂载本地</button>
+                <button id="btn-switcher-connect-gdrive" data-feature="gdrive" class="text-link-btn" type="button" style="font-size:11px;">连接云盘</button>
+              </span>
+            </div>
+            <div id="site-switcher-list" class="site-switcher-list"></div>
+          </div>
+        </div>
+        <div id="topbar-source-links" class="source-link-group hide-md" style="display: none;"></div>
+      </div>
 
-<button class="text-link-btn" data-feature="gdrive" id="btn-switcher-connect-gdrive" style="font-size:11px;" type="button">连接云盘</button>
-</span>
-</div>
-<div class="site-switcher-list" id="site-switcher-list"></div>
-</div>
-</div>
-<div class="source-link-group hide-md" id="topbar-source-links" style="display: none;"></div>
-</div>
-<div class="topbar-group topbar-center">
-<div aria-label="视图模式" class="segmented" role="group">
-<button data-view="en">英文</button>
-<button class="active" data-view="split">双语并排</button>
-<button data-view="stacked">双语竖排</button>
-<button data-view="zh">中文</button>
-</div>
-<div class="mobile-view-dd" id="mobile-view-dd">
-<button aria-expanded="false" aria-haspopup="listbox" class="mobile-view-btn" id="mobile-view-trigger" type="button">
-<span id="mobile-view-label">双语并排</span>
-<svg fill="none" height="11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24" width="11"><polyline points="6 9 12 15 18 9"></polyline></svg>
-</button>
-<div aria-label="视图模式" class="mobile-view-menu" id="mobile-view-menu" role="listbox">
-<button class="mobile-view-opt" data-mobile-view="en" type="button">英文</button>
-<button class="mobile-view-opt active" data-mobile-view="split" type="button">双语并排</button>
-<button class="mobile-view-opt" data-mobile-view="stacked" type="button">双语竖排</button>
-<button class="mobile-view-opt" data-mobile-view="zh" type="button">中文</button>
-</div>
-</div>
-</div>
-<div class="topbar-group topbar-right">
-<button class="topbar-mem-warn" id="topbar-memory-warn" title="当前为内存临时导入且含未保存修改，刷新将丢失，点击导出 HTML">内存未保存 · 建议导出</button>
-<button class="topbar-mem-warn" id="topbar-quota-warn" title="localStorage 已用空间超过 80%（约 5 MB 上限），点击打开存储管理清理旧缓存">存储将满 · 点击清理</button>
+      <div class="topbar-group topbar-center">
+        <div class="segmented" role="group" aria-label="视图模式">
+          <button data-view="en">英文</button>
+          <button data-view="split" class="active">双语并排</button>
+          <button data-view="stacked">双语竖排</button>
+          <button data-view="zh">中文</button>
+        </div>
+        <div id="mobile-view-dd" class="mobile-view-dd">
+          <button id="mobile-view-trigger" class="mobile-view-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="mobile-view-label">双语并排</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="mobile-view-menu" class="mobile-view-menu" role="listbox" aria-label="视图模式">
+            <button class="mobile-view-opt" data-mobile-view="en" type="button">英文</button>
+            <button class="mobile-view-opt active" data-mobile-view="split" type="button">双语并排</button>
+            <button class="mobile-view-opt" data-mobile-view="stacked" type="button">双语竖排</button>
+            <button class="mobile-view-opt" data-mobile-view="zh" type="button">中文</button>
+          </div>
+        </div>
+      </div>
 
-<button class="pill-btn primary topbar-collapse-item" data-feature="export" id="btn-open-export" title="导出独立完整 HTML 或修改后的 ZIP 资源包">导出</button>
-<span class="divider-v hide-sm topbar-collapse-item" data-feature="export"></span>
-<div class="popover-anchor">
-<button aria-label="设置" class="icon-btn topbar-collapse-item" id="btn-settings" title="阅读与排版设置">
-<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><line x1="4" x2="20" y1="6" y2="6"></line><circle cx="9" cy="6" fill="var(--bg-surface)" r="2.2"></circle><line x1="4" x2="20" y1="12" y2="12"></line><circle cx="15" cy="12" fill="var(--bg-surface)" r="2.2"></circle><line x1="4" x2="20" y1="18" y2="18"></line><circle cx="10" cy="18" fill="var(--bg-surface)" r="2.2"></circle></svg>
-</button>
-<div aria-label="阅读器外观设置" class="popover-panel" id="settings-popover" role="dialog">
-<div class="pop-section-title">外观与字体</div>
-<div class="pop-row">
-<span class="pop-label">配色主题</span>
-<div class="segmented">
-<button class="active" data-theme-set="light">白纸</button>
-<button data-theme-set="sepia">米黄</button>
-<button data-theme-set="dark">夜间</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">强调色</span>
-<div class="accent-swatch-row">
-<button aria-label="绯红" class="accent-swatch active" data-accent-preset="#b31b1b" style="background:#b31b1b;" title="绯红（默认）"></button>
-<button aria-label="炽橙" class="accent-swatch" data-accent-preset="#ea580c" style="background:#ea580c;" title="炽橙"></button>
-<button aria-label="金盏" class="accent-swatch" data-accent-preset="#ca8a04" style="background:#ca8a04;" title="金盏"></button>
-<button aria-label="翠绿" class="accent-swatch" data-accent-preset="#16a34a" style="background:#16a34a;" title="翠绿"></button>
-<button aria-label="湖青" class="accent-swatch" data-accent-preset="#0891b2" style="background:#0891b2;" title="湖青"></button>
-<button aria-label="钴蓝" class="accent-swatch" data-accent-preset="#2563eb" style="background:#2563eb;" title="钴蓝"></button>
-<button aria-label="绛紫" class="accent-swatch" data-accent-preset="#6d28d9" style="background:#6d28d9;" title="绛紫"></button>
-<input aria-label="自定义强调色" class="accent-custom-input" id="accent-color-picker" title="自定义强调色" type="color" value="#b31b1b"/>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">英文字体</span>
-<div class="segmented">
-<button class="" data-font-en-set="system">系统</button>
-<button class="active" data-font-en-set="serif">衬线</button>
-<button data-font-en-set="sans">无衬线</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">中文字体</span>
-<div class="segmented">
-<button class="" data-font-zh-set="system">系统</button>
-<button data-font-zh-set="serif">宋体</button>
-<button class="active" data-font-zh-set="sans">黑体</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">字号缩放</span>
-<div style="display:flex;align-items:center;gap:6px;">
-<button class="icon-btn" id="btn-font-dec" title="缩小字号">A-</button>
-<span id="font-scale-label" style="font-size:12px;min-width:38px;text-align:center;">100%</span>
-<button class="icon-btn" id="btn-font-inc" title="放大字号">A+</button>
-</div>
-</div>
-<div class="pop-section-title">双语排版与交互</div>
-<div class="pop-row">
-<span class="pop-label">英/中栏宽</span>
-<div class="segmented">
-<button data-ratio="45">45:55</button>
-<button class="active" data-ratio="50">50:50</button>
-<button data-ratio="55">55:45</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">图表公式</span>
-<div class="segmented">
-<button class="active" data-fig-mode="side-by-side">独立</button>
-<button class="" data-fig-mode="shared">共享</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">对齐参考线</span>
-<div class="segmented">
-<button class="" data-guides="off">关闭</button>
-<button class="active" data-guides="on">开启</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">标题标记</span>
-<div class="segmented">
-<button data-heading-marks="off">关闭</button>
-<button class="active" data-heading-marks="on">开启</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">悬浮高亮</span>
-<div class="segmented">
-<button class="active" data-hover-hl="off">关闭</button>
-<button data-hover-hl="on">开启</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">点击高亮</span>
-<div class="segmented">
-<button class="" data-click-hl="off">关闭</button>
-<button class="active" data-click-hl="bar">仅边线</button>
-<button data-click-hl="full">整行</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">顶部元信息栏</span>
-<div class="segmented">
-<button class="active" data-banner-vis="on">显示</button>
-<button data-banner-vis="off">隐藏</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">侧栏开关</span>
-<div class="segmented">
-<button data-rail-toggle="always">常驻</button>
-<button class="active" data-rail-toggle="auto">自动</button>
-<button data-rail-toggle="hidden">隐藏</button>
-</div>
-</div>
-<div class="pop-row">
-<span class="pop-label">文内目录</span>
-<div class="segmented">
-<button class="active" data-inline-toc="on">自动</button>
-<button data-inline-toc="off">关闭</button>
-</div>
-</div>
-</div>
-</div>
-<button aria-label="本地存储管理" class="icon-btn topbar-collapse-item" id="btn-storage" title="本地存储管理">
-<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-<span class="dirty-dot" id="storage-dirty-dot"></span>
-</button>
+      <div class="topbar-group topbar-right">
+        <button id="topbar-memory-warn" class="topbar-mem-warn" title="当前为内存临时导入且含未保存修改，刷新将丢失，点击导出 HTML">内存未保存 · 建议导出</button>
+        <button id="topbar-quota-warn" class="topbar-mem-warn" title="localStorage 已用空间超过 80%（约 5 MB 上限），点击打开存储管理清理旧缓存">存储将满 · 点击清理</button>
+        <button id="btn-open-import" data-feature="import" class="pill-btn topbar-collapse-item" title="导入论文 ZIP 资源包 / JSON，或查看框架规范">导入</button>
+        <button id="btn-open-export" data-feature="export" class="pill-btn primary topbar-collapse-item" title="导出独立完整 HTML 或修改后的 ZIP 资源包">导出</button>
+        <span class="divider-v hide-sm topbar-collapse-item" data-feature="export"></span>
 
-<button aria-label="使用说明与系统架构" class="icon-btn topbar-collapse-item" id="btn-help" title="使用说明与系统架构 (?)">
-<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" x2="12.01" y1="17" y2="17"></line></svg>
-</button>
-<button aria-label="更多菜单" class="icon-btn topbar-menu-btn" id="btn-topbar-menu" title="更多菜单">
-<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><line x1="4" x2="20" y1="7" y2="7"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="17" y2="17"></line></svg>
-<span class="dirty-dot" id="menu-dirty-dot"></span>
-</button>
-<div aria-label="顶栏菜单" class="popover-panel" id="topbar-more-popover" role="menu" style="width:248px;">
-<div class="topbar-more-list">
+        
+        <div class="popover-anchor">
+          <button id="btn-settings" class="icon-btn topbar-collapse-item" title="阅读与排版设置" aria-label="设置">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2.2" fill="var(--bg-surface)"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2.2" fill="var(--bg-surface)"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="10" cy="18" r="2.2" fill="var(--bg-surface)"></circle></svg>
+          </button>
+          <div id="settings-popover" class="popover-panel" role="dialog" aria-label="阅读器外观设置">
+            <div class="pop-section-title">外观与字体</div>
+            <div class="pop-row">
+              <span class="pop-label">配色主题</span>
+              <div class="segmented">
+                <button data-theme-set="light" class="active">白纸</button>
+                <button data-theme-set="sepia">米黄</button>
+                <button data-theme-set="dark">夜间</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">强调色</span>
+              <div class="accent-swatch-row">
+                <button class="accent-swatch active" data-accent-preset="#b31b1b" style="background:#b31b1b;" title="绯红（默认）" aria-label="绯红"></button>
+                <button class="accent-swatch" data-accent-preset="#ea580c" style="background:#ea580c;" title="炽橙" aria-label="炽橙"></button>
+                <button class="accent-swatch" data-accent-preset="#ca8a04" style="background:#ca8a04;" title="金盏" aria-label="金盏"></button>
+                <button class="accent-swatch" data-accent-preset="#16a34a" style="background:#16a34a;" title="翠绿" aria-label="翠绿"></button>
+                <button class="accent-swatch" data-accent-preset="#0891b2" style="background:#0891b2;" title="湖青" aria-label="湖青"></button>
+                <button class="accent-swatch" data-accent-preset="#2563eb" style="background:#2563eb;" title="钴蓝" aria-label="钴蓝"></button>
+                <button class="accent-swatch" data-accent-preset="#6d28d9" style="background:#6d28d9;" title="绛紫" aria-label="绛紫"></button>
+                <input id="accent-color-picker" class="accent-custom-input" type="color" value="#b31b1b" title="自定义强调色" aria-label="自定义强调色">
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">英文字体</span>
+              <div class="segmented">
+                <button data-font-en-set="system" class="">系统</button>
+                <button data-font-en-set="serif" class="active">衬线</button>
+                <button data-font-en-set="sans">无衬线</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">中文字体</span>
+              <div class="segmented">
+                <button data-font-zh-set="system" class="">系统</button>
+                <button data-font-zh-set="serif">宋体</button>
+                <button data-font-zh-set="sans" class="active">黑体</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">字号缩放</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button id="btn-font-dec" class="icon-btn" title="缩小字号">A-</button>
+                <span id="font-scale-label" style="font-size:12px;min-width:38px;text-align:center;">100%</span>
+                <button id="btn-font-inc" class="icon-btn" title="放大字号">A+</button>
+              </div>
+            </div>
 
-<button class="topbar-more-item" data-feature="export" data-more-action="export"><span class="topbar-more-main"><svg class="topbar-more-ico" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>导出离线文件</span></span><span class="more-sub">HTML / ZIP</span></button>
-<div class="topbar-more-divider" data-feature="export" role="separator"></div>
-<button class="topbar-more-item" data-more-action="settings"><span class="topbar-more-main"><svg class="topbar-more-ico" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><line x1="4" x2="20" y1="6" y2="6"></line><circle cx="9" cy="6" fill="var(--bg-surface)" r="2.2"></circle><line x1="4" x2="20" y1="12" y2="12"></line><circle cx="15" cy="12" fill="var(--bg-surface)" r="2.2"></circle><line x1="4" x2="20" y1="18" y2="18"></line><circle cx="10" cy="18" fill="var(--bg-surface)" r="2.2"></circle></svg><span>阅读与排版设置</span></span><span class="more-sub">Settings</span></button>
-<button class="topbar-more-item" data-more-action="storage"><span class="topbar-more-main"><svg class="topbar-more-ico" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg><span style="display:inline-flex;align-items:center;">本地存储管理<span class="dirty-dot inline-dirty-dot" id="more-storage-dot"></span></span></span><span class="more-sub">Cache</span></button>
+            <div class="pop-section-title">双语排版与交互</div>
+            <div class="pop-row">
+              <span class="pop-label">英/中栏宽</span>
+              <div class="segmented">
+                <button data-ratio="45">45:55</button>
+                <button data-ratio="50" class="active">50:50</button>
+                <button data-ratio="55">55:45</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">图表公式</span>
+              <div class="segmented">
+                <button data-fig-mode="side-by-side" class="active">独立</button>
+                <button data-fig-mode="shared" class="">共享</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">对齐参考线</span>
+              <div class="segmented">
+                <button data-guides="off" class="">关闭</button>
+                <button data-guides="on" class="active">开启</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">标题标记</span>
+              <div class="segmented">
+                <button data-heading-marks="off">关闭</button>
+                <button data-heading-marks="on" class="active">开启</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">悬浮高亮</span>
+              <div class="segmented">
+                <button data-hover-hl="off" class="active">关闭</button>
+                <button data-hover-hl="on">开启</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">点击高亮</span>
+              <div class="segmented">
+                <button data-click-hl="off" class="">关闭</button>
+                <button data-click-hl="bar" class="active">仅边线</button>
+                <button data-click-hl="full">整行</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">顶部元信息栏</span>
+              <div class="segmented">
+                <button data-banner-vis="on" class="active">显示</button>
+                <button data-banner-vis="off">隐藏</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">侧栏开关</span>
+              <div class="segmented">
+                <button data-rail-toggle="always">常驻</button>
+                <button data-rail-toggle="auto" class="active">自动</button>
+                <button data-rail-toggle="hidden">隐藏</button>
+              </div>
+            </div>
+            <div class="pop-row">
+              <span class="pop-label">文内目录</span>
+              <div class="segmented">
+                <button data-inline-toc="on" class="active">自动</button>
+                <button data-inline-toc="off">关闭</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
-<button class="topbar-more-item" data-more-action="help"><span class="topbar-more-main"><svg class="topbar-more-ico" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" x2="12.01" y1="17" y2="17"></line></svg><span>使用说明与架构</span></span><span class="more-sub">Help</span></button>
-</div>
-</div>
-</div>
-</header>
-<!-- ==================== 3-COLUMN WORKSPACE ==================== -->
-<div class="workspace" id="workspace">
-<div aria-hidden="true" class="edge-hotspot edge-hotspot-left" id="hotspot-left"></div>
-<div aria-hidden="true" class="edge-hotspot edge-hotspot-right" id="hotspot-right"></div>
-<button aria-label="展开或收起左侧栏" class="rail-toggle rail-toggle-left" data-open="true" id="toggle-left" title="左栏开关 ( [ )" type="button">
-<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-</button>
-<button aria-label="展开或收起右侧栏" class="rail-toggle rail-toggle-right" data-open="true" id="toggle-right" title="右栏开关 ( ] )" type="button">
-<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
-</button>
+        <button id="btn-storage" class="icon-btn topbar-collapse-item" title="本地存储管理" aria-label="本地存储管理">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+          <span id="storage-dirty-dot" class="dirty-dot"></span>
+        </button>
 
-<div class="drawer-scrim" id="drawer-scrim"></div>
-<!-- LEFT COLUMN: TABLE OF CONTENTS -->
-<aside aria-label="论文目录" class="left-rail" id="left-rail">
-<div class="rail-header">
-<div aria-label="目录语言" class="segmented" role="group">
-<button data-toc-lang="en">英</button>
-<button class="active" data-toc-lang="both">双</button>
-<button data-toc-lang="zh">中</button>
-</div>
-<button aria-label="全部折叠子目录" class="icon-btn" id="btn-toc-fold-all" style="width: 28px; height: 28px;" title="全部折叠子目录"><svg fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" viewbox="0 0 24 24" width="13"><polyline points="7 4 12 9 17 4"></polyline><polyline points="7 20 12 15 17 20"></polyline></svg></button>
-</div>
-<div class="toc-progress-bar"><div class="toc-progress-fill" id="toc-progress-fill" style="width: 86%;"></div></div>
-<div aria-label="文档文头与目录快捷入口" class="toc-quick-bar" id="toc-quick-bar" role="navigation">
-<button class="toc-quick-btn" data-toc-special="title" title="跳转并编辑文档标题与元信息" type="button">标题</button>
-<button class="toc-quick-btn" data-toc-special="toc" title="跳转并编辑章节目录结构" type="button">目录</button>
-</div>
-<ul class="toc-list" id="toc-list"></ul>
-<div class="rail-footer">
-<span id="toc-stats">26 章节 · 180 对齐块</span>
-<button class="text-link-btn" id="btn-scroll-top">回到顶部 ↑</button>
-</div>
-</aside>
-<div class="rail-resizer" id="left-resizer" title="拖动调节左栏宽度（双击恢复默认）"></div>
-<!-- CENTER COLUMN: ALIGNED BILINGUAL PAPER -->
-<main class="reader-viewport" id="reader-viewport" style="">
-<article class="paper-shell mode-split" id="paper-shell">
-<div class="arxiv-banner" id="arxiv-banner" style=""></div>
-<div class="col-header-bar">
-<div class="col-header-cell">
-<span>ENGLISH · 原文（含图表公式）</span>
-<span id="en-pct-readout" style="font-family:var(--font-mono);font-size:11px;">50%</span>
-<div class="split-resizer" id="split-resizer" title="左右拖动调整双栏宽度比例（双击恢复 50:50）"></div>
-</div>
-<div class="col-header-cell">
-<span>中文译文 · 严格按块对齐</span>
-<span id="zh-pct-readout" style="font-family:var(--font-mono);font-size:11px;">50%</span>
-</div>
-</div>
-<div class="blocks-container show-guides click-hl-bar" id="blocks-container"></div>
-</article>
-</main>
-<!-- RIGHT COLUMN: EXTENSIBLE WORKSPACE DOCK -->
-<div class="rail-resizer" id="right-resizer" title="拖动调节右栏宽度（双击恢复默认）"></div>
-<aside aria-label="右侧扩展栏" class="right-rail" id="right-rail">
-<div class="right-tabs" role="tablist">
-<button class="right-tab-btn active" data-right-tab="notes" role="tab">批注<span id="tab-notes-count">(15)</span></button>
-<button class="right-tab-btn" data-right-tab="glossary" role="tab">术语</button>
-<button class="right-tab-btn" data-right-tab="source" role="tab">源码</button>
-<button class="right-tab-btn" data-right-tab="extensions" role="tab">扩展</button>
-</div>
-<div class="right-panel-body" id="right-panel-body"></div>
-</aside>
-</div>
-</div>
-<!-- ==================== MODAL: IMPORT (ZIP / JSON & SCHEMA) ==================== -->
+        <button id="btn-dev-todo" data-feature="devlog" class="icon-btn topbar-collapse-item" title="开发日志（TODO / ROADMAP / CHANGELOG）" aria-label="开发日志">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12H16"></path><path d="M9.5 16H14"></path></svg>
+        </button>
 
-<!-- ==================== MODAL: EXPORT (HTML OR ZIP) ==================== -->
-<div aria-label="导出论文" aria-modal="true" class="modal-backdrop" data-feature="export" id="modal-export" role="dialog">
-<div class="modal-dialog" style="max-width:600px;">
-<div class="modal-head">
-<span class="modal-title">导出当前论文</span>
-<button aria-label="关闭" class="icon-btn" data-close-modal="modal-export">✕</button>
-</div>
-<div class="modal-body">
-<div class="export-card">
-<div class="export-card-head">
-<div class="export-card-title">独立完整 HTML（单文件）</div>
-<div class="export-head-actions">
-<div class="tier-dd" id="tier-dd">
-<input id="export-tier-select" type="hidden" value="matrix"/>
-<button aria-expanded="false" aria-haspopup="listbox" class="tier-dd-trigger" id="tier-dd-trigger" type="button">
-<span id="tier-dd-label">Matrix</span>
-<svg class="tier-dd-caret" fill="none" height="11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24" width="11"><polyline points="6 9 12 15 18 9"></polyline></svg>
-</button>
-<div aria-label="派生目标等级" class="tier-dd-menu" id="tier-dd-menu" role="listbox">
-<div id="tier-dd-options"></div>
-</div>
-</div>
-<button class="pill-btn primary" id="btn-do-export-html" style="flex-shrink:0;">导出 HTML</button>
-</div>
-</div>
-<div class="export-card-desc">按所选等级派生独立 HTML，自动生成全新 docUid 避免本地存储冲突，并保留当前外观偏好。</div>
-<div class="export-card-options">
-<div class="export-opt-grid">
-<label class="export-opt-item" id="lbl-bundle-offline-html" style="display: inline-flex;">
-<input id="chk-bundle-offline-html" type="checkbox"/>
-<span class="export-opt-text">内嵌离线依赖<button aria-label="说明" class="tip-q-btn" data-tip="将 KaTeX 字体/脚本与 JSZip 直接内联进 HTML（约 +800 KB），完全断网也可渲染公式与导入导出。" type="button">?</button></span>
-</label>
-<label class="export-opt-item" id="lbl-compress-webp-html">
-<input id="chk-compress-webp-html" type="checkbox"/>
-<span class="export-opt-text">位图转 WebP<button aria-label="说明" class="tip-q-btn" data-tip="自动将内嵌 PNG/JPG 转为 WebP（质量 85%，最大宽 1600px，仅在体积变小时替换）；SVG 矢量图不受影响。" type="button">?</button></span>
-</label>
-<label class="export-opt-item">
-<input checked="" id="chk-versioned-filename" type="checkbox"/>
-<span class="export-opt-text">文件名带版本号<button aria-label="说明" class="tip-q-btn" data-tip="勾选后导出为 ubr-&lt;docId&gt;-&lt;tier&gt;-e{{ENGINE_VERSION}}-s{{SCHEMA_VERSION}}.html；取消勾选则导出简洁文件名（Atlas 默认为 index.html）。" type="button">?</button></span>
-</label>
-<label class="export-opt-item">
-<input checked="" id="chk-clear-cache-on-export" type="checkbox"/>
-<span class="export-opt-text">导出后清理缓存<button aria-label="说明" class="tip-q-btn" data-tip="导出成功后自动清理当前页对应的 localStorage 增量缓存（新导出文件已包含全部改动）。派生 Leaf / Atlas 时不可同时勾选。" type="button">?</button></span>
-</label>
-</div>
-<div id="offline-bundled-note" style="display:none;font-size:11.5px;color:var(--text-muted);line-height:1.45;">✓ 当前文件已内嵌 KaTeX 与 JSZip 离线依赖，导出 HTML 时将自动保留。</div>
-<div id="export-html-error" style="display: none; margin-top: 2px; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--accent-ring); background: var(--accent-soft); color: var(--accent); font-size: 11.5px; line-height: 1.5;"></div>
-</div>
-</div>
-<div class="export-card">
-<div class="export-card-head">
-<div class="export-card-title">论文资源包（ZIP）</div>
-<div class="export-head-actions">
-<button class="pill-btn" id="btn-do-overwrite-zip" style="display:none;flex-shrink:0;" title="将新打包的 ZIP 直接原地写回本地书库中的原文件">覆盖原包</button>
-<button class="pill-btn" id="btn-do-export-zip" style="flex-shrink:0;">导出 ZIP</button>
-</div>
-</div>
-<div class="export-card-desc">导出包含 doc.json（schema v<span data-bind-ver="schema">1.1.2</span>）、assets/ 原图及批注的压缩包，适合本地归档或同步至个人书库。</div>
-<div class="export-card-options">
-<div class="export-opt-grid">
-<label class="export-opt-item" id="lbl-bundle-offline-zip">
-<input id="chk-bundle-offline-zip" type="checkbox"/>
-<span class="export-opt-text">附带 vendor/ 依赖<button aria-label="说明" class="tip-q-btn" data-tip="打包 KaTeX 与 JSZip 至压缩包内的 vendor/ 目录（约 +800 KB），便于离线环境二次复用。" type="button">?</button></span>
-</label>
-<label class="export-opt-item" id="lbl-publish-zip">
-<input id="chk-publish-zip" type="checkbox"/>
-<span class="export-opt-text">纯净发布包<button aria-label="说明" class="tip-q-btn" data-tip="清空术语表并省略 annotations.json，仅保留纯净双语正文与原图，适合公开分享或上传站点。" type="button">?</button></span>
-</label>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- ==================== CATALOG CONTEXT MENU & QUICK TAGS MODAL ==================== -->
-<div aria-label="目录条目快捷菜单" class="ubr-ctx-menu" data-feature="library" id="catalog-ctx-menu" role="menu"></div>
-<!-- ==================== GOOGLE DRIVE CONFIG MODAL ==================== -->
-<div aria-label="Google Drive 云盘配置" aria-modal="true" class="modal-backdrop" data-feature="gdrive" id="modal-gdrive-config" role="dialog">
-<div class="modal-dialog" style="max-width:520px;">
-<div class="modal-head">
-<span class="modal-title">Google Drive 只读云盘配置</span>
-<button aria-label="关闭" class="icon-btn" data-close-modal="modal-gdrive-config">✕</button>
-</div>
-<div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
-<div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;">
+        <button id="btn-help" class="icon-btn topbar-collapse-item" title="使用说明与系统架构 (?)" aria-label="使用说明与系统架构">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </button>
+
+        <button id="btn-topbar-menu" class="icon-btn topbar-menu-btn" title="更多菜单" aria-label="更多菜单">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+          <span id="menu-dirty-dot" class="dirty-dot"></span>
+        </button>
+
+        <div id="topbar-more-popover" class="popover-panel" style="width:248px;" role="menu" aria-label="顶栏菜单">
+          <div class="topbar-more-list">
+            <button class="topbar-more-item" data-feature="import" data-more-action="import"><span class="topbar-more-main"><svg class="topbar-more-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>导入论文 / 规范</span></span><span class="more-sub">ZIP / JSON</span></button>
+            <button class="topbar-more-item" data-feature="export" data-more-action="export"><span class="topbar-more-main"><svg class="topbar-more-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>导出离线文件</span></span><span class="more-sub">HTML / ZIP</span></button>
+            <div class="topbar-more-divider" data-feature="export" role="separator"></div>
+            <button class="topbar-more-item" data-more-action="settings"><span class="topbar-more-main"><svg class="topbar-more-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2.2" fill="var(--bg-surface)"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2.2" fill="var(--bg-surface)"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="10" cy="18" r="2.2" fill="var(--bg-surface)"></circle></svg><span>阅读与排版设置</span></span><span class="more-sub">Settings</span></button>
+            <button class="topbar-more-item" data-more-action="storage"><span class="topbar-more-main"><svg class="topbar-more-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg><span style="display:inline-flex;align-items:center;">本地存储管理<span id="more-storage-dot" class="dirty-dot inline-dirty-dot"></span></span></span><span class="more-sub">Cache</span></button>
+            <button class="topbar-more-item" data-feature="devlog" data-more-action="todo"><span class="topbar-more-main"><svg class="topbar-more-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12H16"></path><path d="M9.5 16H14"></path></svg><span>开发日志 / Dev Log</span></span><span class="more-sub">Log</span></button>
+            <button class="topbar-more-item" data-more-action="help"><span class="topbar-more-main"><svg class="topbar-more-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>使用说明与架构</span></span><span class="more-sub">Help</span></button>
+          </div>
+        </div>
+
+
+      </div>
+      <div id="topbar-progress-bar" class="topbar-progress-bar" aria-hidden="true"><div id="topbar-progress-fill" class="topbar-progress-fill"></div></div>
+    </header>
+
+    <!-- ==================== 3-COLUMN WORKSPACE ==================== -->
+    <div class="workspace" id="workspace">
+      <div id="hotspot-left" class="edge-hotspot edge-hotspot-left" aria-hidden="true"></div>
+      <div id="hotspot-right" class="edge-hotspot edge-hotspot-right" aria-hidden="true"></div>
+      <button id="toggle-left" type="button" class="rail-toggle rail-toggle-left" data-open="true" title="左栏开关 ( [ )" aria-label="展开或收起左侧栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <button id="toggle-right" type="button" class="rail-toggle rail-toggle-right" data-open="true" title="右栏开关 ( ] )" aria-label="展开或收起右侧栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <input id="local-folder-input" data-feature="local_fs" type="file" webkitdirectory="" multiple="" style="display:none;">
+      <div id="drawer-scrim" class="drawer-scrim"></div>
+
+      <!-- LEFT COLUMN: TABLE OF CONTENTS -->
+      <aside id="left-rail" class="left-rail" aria-label="论文目录">
+        <div class="rail-header">
+          <div class="segmented" role="group" aria-label="目录语言">
+            <button data-toc-lang="en">英</button>
+            <button data-toc-lang="both" class="active">双</button>
+            <button data-toc-lang="zh">中</button>
+          </div>
+          <button id="btn-toc-fold-all" class="icon-btn" style="width: 28px; height: 28px;" title="全部折叠子目录" aria-label="全部折叠子目录"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 4 12 9 17 4"></polyline><polyline points="7 20 12 15 17 20"></polyline></svg></button>
+        </div>
+        <div id="toc-quick-bar" class="toc-quick-bar" role="navigation" aria-label="文档文头与目录快捷入口">
+          <button type="button" class="toc-quick-btn" data-toc-special="title" title="跳转并编辑文档标题与元信息">标题</button>
+          <button type="button" class="toc-quick-btn" data-toc-special="toc" title="跳转并编辑章节目录结构">目录</button>
+        </div>
+        <ul id="toc-list" class="toc-list"></ul>
+        <div class="rail-footer">
+          <span id="toc-stats">26 章节 · 180 对齐块</span>
+          <button id="btn-scroll-top" class="text-link-btn">回到顶部 ↑</button>
+        </div>
+      </aside>
+      <div id="left-resizer" class="rail-resizer" title="拖动调节左栏宽度（双击恢复默认）"></div>
+
+      <!-- CENTER COLUMN: ALIGNED BILINGUAL PAPER -->
+      <main id="reader-viewport" class="reader-viewport" style="">
+        <article id="paper-shell" class="paper-shell mode-split">
+          <div id="arxiv-banner" class="arxiv-banner" style=""></div>
+          <div class="col-header-bar">
+            <div class="col-header-cell col-header-en">
+              <span id="col-header-title-en" class="col-header-title" title="点击回到顶部">ENGLISH · 原文</span>
+              <span id="en-pct-readout" class="col-pct-readout" style="font-family:var(--font-mono);font-size:11px;">50%</span>
+              <div id="split-resizer" class="split-resizer" title="左右拖动调整双栏宽度比例（双击恢复 50:50）"></div>
+            </div>
+            <div class="col-header-cell col-header-zh">
+              <span id="col-header-title-zh" class="col-header-title" title="点击回到顶部">中文译文</span>
+              <span id="zh-pct-readout" class="col-pct-readout" style="font-family:var(--font-mono);font-size:11px;">50%</span>
+            </div>
+          </div>
+          <div id="blocks-container" class="blocks-container show-guides click-hl-bar"></div>
+        </article>
+      </main>
+
+      <!-- RIGHT COLUMN: EXTENSIBLE WORKSPACE DOCK -->
+      <div id="right-resizer" class="rail-resizer" title="拖动调节右栏宽度（双击恢复默认）"></div>
+      <aside id="right-rail" class="right-rail" aria-label="右侧扩展栏">
+        <div class="right-tabs" role="tablist">
+          <button class="right-tab-btn active" data-right-tab="notes" role="tab">批注<span id="tab-notes-count">(15)</span></button>
+          <button class="right-tab-btn" data-right-tab="glossary" role="tab">术语</button>
+          <button class="right-tab-btn" data-right-tab="source" role="tab">源码</button>
+          <button class="right-tab-btn" data-right-tab="extensions" role="tab">扩展</button>
+        </div>
+        <div id="right-panel-body" class="right-panel-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT (ZIP / JSON & SCHEMA) ==================== -->
+  <div id="modal-import" data-feature="import" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="导入论文与框架规范">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="modal-title">导入论文 &amp; 框架规范</span>
+          <div class="segmented" role="tablist">
+            <button data-import-tab="file" class="">导入 ZIP / JSON</button>
+            <button data-import-tab="schema" class="active">框架规范 &amp; 提示词</button>
+          </div>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-import" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="import-pane-file" style="display: none; flex-direction: column; gap: 12px;">
+          <div id="json-dropzone" class="dropzone">
+            <div style="font-weight:600;margin-bottom:4px;">点击选择 .zip 资源包或 .json 文件，或拖放到此处</div>
+            <div style="font-size:12px;color:var(--text-muted);">ZIP 包可包含 doc.json（兼容旧版 paper.json）及 assets/ 图片资源；导入仅载入当前内存，不会覆盖其他 HTML 的本地缓存</div>
+            <input id="json-file-input" type="file" accept=".zip,.json,application/zip,application/json" style="display:none;">
+          </div>
+          <label for="json-paste-input" style="font-size:12px;font-weight:600;color:var(--text-secondary);">或直接粘贴符合协议的 JSON 内容：</label>
+          <textarea id="json-paste-input" class="form-textarea" style="min-height:140px;font-family:var(--font-mono);font-size:11.5px;" placeholder="{&quot;meta&quot;: {}, &quot;sections&quot;: [], &quot;blocks&quot;: []}"></textarea>
+          <div id="import-error" style="display:none;color:var(--accent);font-size:12px;font-weight:600;"></div>
+          <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;">
+            <button class="pill-btn" data-close-modal="modal-import">取消</button>
+            <button id="btn-apply-json" class="pill-btn primary">加载粘贴的 JSON</button>
+          </div>
+        </div>
+
+        <div id="import-pane-schema" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div class="segmented">
+              <button data-schema-tab="prompt" class="active">AI 翻译提示词模板</button>
+              <button data-schema-tab="json">JSON 数据结构</button>
+              <button data-schema-tab="packaging">ZIP / HTML 打包规范</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="btn-toggle-schema-wrap" class="pill-btn active" style="height:26px;font-size:11.5px;">自动换行</button>
+              <button id="btn-reset-schema" class="pill-btn" style="height:26px;font-size:11.5px;" title="恢复当前标签页的默认内容">恢复默认</button>
+            </div>
+          </div>
+          <div id="schema-tab-content"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:11.5px;color:var(--text-muted);">支持直接编辑，修改自动保存至全局命名空间 ubr_v1:global:schema（跨文件共享）</span>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-copy-schema" class="pill-btn primary">复制当前内容</button>
+              <button class="pill-btn" data-close-modal="modal-import">关闭</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPORT (HTML OR ZIP) ==================== -->
+  <div id="modal-export" data-feature="export" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="导出论文">
+    <div class="modal-dialog" style="max-width:600px;">
+      <div class="modal-head">
+        <span class="modal-title">导出当前论文</span>
+        <button class="icon-btn" data-close-modal="modal-export" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-card">
+          <div class="export-card-head">
+            <div class="export-card-title">独立完整 HTML（单文件）</div>
+            <div class="export-head-actions">
+              <div id="tier-dd" class="tier-dd">
+                <input id="export-tier-select" type="hidden" value="matrix">
+                <button id="tier-dd-trigger" class="tier-dd-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="tier-dd-label">Matrix</span>
+                  <svg class="tier-dd-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div id="tier-dd-menu" class="tier-dd-menu" role="listbox" aria-label="派生目标等级">
+                  <div id="tier-dd-options"></div>
+                </div>
+              </div>
+              <button id="btn-do-export-html" class="pill-btn primary" style="flex-shrink:0;">导出 HTML</button>
+            </div>
+          </div>
+          <div class="export-card-desc">按所选等级派生独立 HTML，自动生成全新 docUid 避免本地存储冲突，并保留当前外观偏好。</div>
+          <div class="export-card-options">
+            <div class="export-opt-grid">
+              <label id="lbl-bundle-offline-html" class="export-opt-item" style="display: inline-flex;">
+                <input id="chk-bundle-offline-html" type="checkbox">
+                <span class="export-opt-text">内嵌离线依赖<button class="tip-q-btn" type="button" aria-label="说明" data-tip="将 KaTeX 字体/脚本与 JSZip 直接内联进 HTML（约 +800 KB），完全断网也可渲染公式与导入导出。">?</button></span>
+              </label>
+              <label id="lbl-compress-webp-html" class="export-opt-item">
+                <input id="chk-compress-webp-html" type="checkbox">
+                <span class="export-opt-text">位图转 WebP<button class="tip-q-btn" type="button" aria-label="说明" data-tip="自动将内嵌 PNG/JPG 转为 WebP（质量 85%，最大宽 1600px，仅在体积变小时替换）；SVG 矢量图不受影响。">?</button></span>
+              </label>
+              <label class="export-opt-item">
+                <input id="chk-versioned-filename" type="checkbox" checked="">
+                <span class="export-opt-text">文件名带版本号<button class="tip-q-btn" type="button" aria-label="说明" data-tip="勾选后导出为 ubr-&lt;docId&gt;-&lt;tier&gt;-e{{ENGINE_VERSION}}-s{{SCHEMA_VERSION}}.html；取消勾选则导出简洁文件名（Atlas 默认为 index.html）。">?</button></span>
+              </label>
+              <label class="export-opt-item">
+                <input id="chk-clear-cache-on-export" type="checkbox" checked="">
+                <span class="export-opt-text">导出后清理缓存<button class="tip-q-btn" type="button" aria-label="说明" data-tip="导出成功后自动清理当前页对应的 localStorage 增量缓存（新导出文件已包含全部改动）。派生 Leaf / Atlas 时不可同时勾选。">?</button></span>
+              </label>
+            </div>
+            <div id="offline-bundled-note" style="display:none;font-size:11.5px;color:var(--text-muted);line-height:1.45;">✓ 当前文件已内嵌 KaTeX 与 JSZip 离线依赖，导出 HTML 时将自动保留。</div>
+            <div id="export-html-error" style="display: none; margin-top: 2px; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--accent-ring); background: var(--accent-soft); color: var(--accent); font-size: 11.5px; line-height: 1.5;"></div>
+          </div>
+        </div>
+        <div class="export-card">
+          <div class="export-card-head">
+            <div class="export-card-title">论文资源包（ZIP）</div>
+            <div class="export-head-actions">
+              <button id="btn-do-overwrite-zip" class="pill-btn" style="display:none;flex-shrink:0;" title="将新打包的 ZIP 直接原地写回本地书库中的原文件">覆盖原包</button>
+              <button id="btn-do-export-zip" class="pill-btn" style="flex-shrink:0;">导出 ZIP</button>
+            </div>
+          </div>
+          <div class="export-card-desc">导出包含 doc.json（schema v<span data-bind-ver="schema">1.1.2</span>）、assets/ 原图及批注的压缩包，适合本地归档或同步至个人书库。</div>
+          <div class="export-card-options">
+            <div class="export-opt-grid">
+              <label id="lbl-bundle-offline-zip" class="export-opt-item">
+                <input id="chk-bundle-offline-zip" type="checkbox">
+                <span class="export-opt-text">附带 vendor/ 依赖<button class="tip-q-btn" type="button" aria-label="说明" data-tip="打包 KaTeX 与 JSZip 至压缩包内的 vendor/ 目录（约 +800 KB），便于离线环境二次复用。">?</button></span>
+              </label>
+              <label id="lbl-publish-zip" class="export-opt-item">
+                <input id="chk-publish-zip" type="checkbox">
+                <span class="export-opt-text">纯净发布包<button class="tip-q-btn" type="button" aria-label="说明" data-tip="清空术语表并省略 annotations.json，仅保留纯净双语正文与原图，适合公开分享或上传站点。">?</button></span>
+              </label>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== CATALOG CONTEXT MENU & QUICK TAGS MODAL ==================== -->
+  <div id="catalog-ctx-menu" data-feature="library" class="ubr-ctx-menu" role="menu" aria-label="目录条目快捷菜单"></div>
+  <!-- ==================== GOOGLE DRIVE CONFIG MODAL ==================== -->
+  <div id="modal-gdrive-config" data-feature="gdrive" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Google Drive 云盘配置">
+    <div class="modal-dialog" style="max-width:520px;">
+      <div class="modal-head">
+        <span class="modal-title">Google Drive 只读云盘配置</span>
+        <button class="icon-btn" data-close-modal="modal-gdrive-config" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;">
           配置并连接个人 Google Drive 书库目录（仅申请 <code>drive.readonly</code> 只读权限）。参数仅存储于当前浏览器 <code>localStorage</code>，不会向云端写入或修改任何文件。
         </div>
-<div class="bf-field">
-<label class="bf-label" for="gdrive-client-id-input">OAuth Client ID</label>
-<input autocomplete="off" class="bf-input" id="gdrive-client-id-input" placeholder="例如：1234567890-xxxx.apps.googleusercontent.com" spellcheck="false" type="text"/>
-</div>
-<div class="bf-field">
-<label class="bf-label" for="gdrive-folder-input">Google Drive 书库文件夹链接或 Folder ID</label>
-<input autocomplete="off" class="bf-input" id="gdrive-folder-input" placeholder="粘贴 https://drive.google.com/drive/folders/... 或文件夹 ID" spellcheck="false" type="text"/>
-</div>
-<div id="gdrive-config-err" style="display:none;padding:7px 9px;border-radius:6px;border:1px solid var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-size:12px;line-height:1.5;"></div>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;">
-<button class="pill-btn" id="btn-gdrive-clear-cfg" style="color:var(--text-muted);" type="button">恢复默认配置</button>
-<div style="display:flex;gap:8px;">
-<button class="pill-btn" data-close-modal="modal-gdrive-config" type="button">取消</button>
-<button class="pill-btn primary" id="btn-gdrive-save-connect" type="button">保存并连接</button>
-</div>
-</div>
-</div>
-</div>
-</div>
+        <div class="bf-field">
+          <label class="bf-label" for="gdrive-client-id-input">OAuth Client ID</label>
+          <input id="gdrive-client-id-input" class="bf-input" type="text" placeholder="例如：1234567890-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="bf-field">
+          <label class="bf-label" for="gdrive-folder-input">Google Drive 书库文件夹链接或 Folder ID</label>
+          <input id="gdrive-folder-input" class="bf-input" type="text" placeholder="粘贴 https://drive.google.com/drive/folders/... 或文件夹 ID" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="gdrive-config-err" style="display:none;padding:7px 9px;border-radius:6px;border:1px solid var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-size:12px;line-height:1.5;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;">
+          <button id="btn-gdrive-clear-cfg" class="pill-btn" type="button" style="color:var(--text-muted);">恢复默认配置</button>
+          <div style="display:flex;gap:8px;">
+            <button class="pill-btn" type="button" data-close-modal="modal-gdrive-config">取消</button>
+            <button id="btn-gdrive-save-connect" class="pill-btn primary" type="button">保存并连接</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<!-- ==================== MODAL: FIGURE LIGHTBOX ==================== -->
-<div aria-label="图表放大预览" aria-modal="true" class="modal-backdrop" id="modal-lightbox" role="dialog">
-<div class="modal-dialog lightbox-dialog">
-<div class="modal-head">
-<span class="modal-title" id="lightbox-title">Figure Preview</span>
-<div style="display:flex;align-items:center;gap:6px;">
-<button aria-label="缩小" class="icon-btn" id="btn-lb-out" title="缩小 (-)">−</button>
-<span id="lb-zoom-label" style="font-family:var(--font-mono);font-size:12px;min-width:44px;text-align:center;color:var(--text-secondary);">100%</span>
-<button aria-label="放大" class="icon-btn" id="btn-lb-in" title="放大 (+)">+</button>
-<button class="pill-btn" id="btn-lb-reset" title="重置缩放与位置">重置</button>
-<button aria-label="关闭" class="icon-btn" data-close-modal="modal-lightbox">✕</button>
-</div>
-</div>
-<div class="modal-body">
-<div class="lightbox-stage" id="lightbox-stage">
-<div class="lightbox-canvas" id="lightbox-canvas"></div>
-<span class="lightbox-hint">滚轮缩放 · 拖动平移 · 双击重置</span>
-</div>
-<div id="lightbox-caption" style="font-size:13px;line-height:1.6;color:var(--text-secondary);"></div>
-</div>
-</div>
-</div>
-<!-- ==================== CONTEXT MENU & QUICK TERM MODAL ==================== -->
-<div aria-label="选中文本操作" class="ctx-menu" id="text-context-menu" role="menu" style="left: 1316px; top: 400px;">
-<div class="ctx-preview" id="ctx-preview">“每条曲线的归一化可任选一个与质量无关的因子，其相对质量依赖保持不变。”</div>
-<button class="ctx-item" data-ctx-action="highlight" style="display: flex;">🖍️ 高亮文本</button>
-<button class="ctx-item" data-ctx-action="underline" style="display: flex;">〰️ 添加下划线</button>
-<button class="ctx-item danger" data-ctx-action="remove-ann" id="ctx-remove-ann" style="display:none;">🗑️ 清除此处高亮/画线</button>
-<div class="ctx-sep"></div>
-<button class="ctx-item" data-ctx-action="glossary" style="display: flex;">📖 添加到术语表</button>
-<button class="ctx-item" data-ctx-action="note" style="display: flex;">💬 引用并添加批注</button>
-<button class="ctx-item" data-ctx-action="copy-latex" id="ctx-copy-latex" style="display:none;">∑ 复制公式 LaTeX</button>
-<button class="ctx-item" data-ctx-action="copy" id="ctx-copy-text" style="display: flex;">📋 复制选中文本</button>
-</div>
-<div aria-label="添加到术语表" aria-modal="true" class="modal-backdrop" id="modal-quick-term" role="dialog">
-<div class="modal-dialog" style="max-width:440px;">
-<div class="modal-head">
-<span class="modal-title">添加到术语表</span>
-<button aria-label="关闭" class="icon-btn" data-close-modal="modal-quick-term">✕</button>
-</div>
-<div class="modal-body">
-<div style="display:flex;flex-direction:column;gap:8px;">
-<label style="font-size:12px;font-weight:600;color:var(--text-secondary);">英文术语</label>
-<input class="search-input" id="qt-en" placeholder="如 free-streaming"/>
-<label style="font-size:12px;font-weight:600;color:var(--text-secondary);">中文标准译名</label>
-<input class="search-input" id="qt-zh" placeholder="如 自由流"/>
-<label style="font-size:12px;font-weight:600;color:var(--text-secondary);">简短注释（可选）</label>
-<input class="search-input" id="qt-desc" placeholder="定义或语境说明"/>
-</div>
-<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-<button class="pill-btn" data-close-modal="modal-quick-term">取消</button>
-<button class="pill-btn primary" id="btn-qt-save">保存并高亮</button>
-</div>
-</div>
-</div>
-</div>
-<!-- ==================== MODAL: LOCAL STORAGE MANAGER ==================== -->
-<div aria-label="本地存储管理" aria-modal="true" class="modal-backdrop" id="modal-storage" role="dialog">
-<div class="modal-dialog" style="max-width:780px;">
-<div class="modal-head">
-<span class="modal-title">本地存储管理</span>
-<button aria-label="关闭" class="icon-btn" data-close-modal="modal-storage">✕</button>
-</div>
-<div class="modal-body">
-<div class="storage-meta-grid" id="storage-meta-grid"></div>
-<div style="display:flex;flex-direction:column;gap:8px;">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-<span style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--text-secondary);">localStorage</span>
-<div style="display:flex;gap:8px;flex-wrap:wrap;">
-<button class="pill-btn" id="btn-discard-doc-cache">放弃本页缓存</button>
-<button class="pill-btn" id="btn-clear-all-storage" style="color:var(--accent);border-color:var(--accent-ring);">清空 localStorage</button>
-</div>
-</div>
-<div class="storage-table-wrap">
-<table class="storage-table">
-<thead>
-<tr><th>Key</th><th>类别</th><th>体积</th><th>操作</th></tr>
-</thead>
-<tbody id="storage-table-body"></tbody>
-</table>
-</div>
-</div>
-<div id="storage-preview-wrap" style="display:none;flex-direction:column;gap:6px;">
-<div style="display:flex;justify-content:space-between;align-items:center;">
-<span id="storage-preview-title" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text-primary);"></span>
-<button class="pill-btn" id="btn-close-storage-preview" style="height:24px;font-size:11.5px;">收起预览</button>
-</div>
-<pre class="pre-block" id="storage-preview-pre" style="max-height:220px;"></pre>
-</div>
 
-<div id="storage-trash-section" style="display:none;flex-direction:column;gap:8px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--border-hairline);">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-<span style="font-size:12.5px;font-weight:700;color:var(--text-primary);">本次会话已删除</span>
-<span class="storage-pill current" id="storage-trash-count">0 项</span>
-<span style="font-size:11.5px;color:var(--text-muted);">仅存于当前页面内存，退出或刷新页面前可随时恢复</span>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;">
-<button class="pill-btn" id="btn-restore-all-storage" style="color:var(--accent);border-color:var(--accent-ring);">全部恢复</button>
-<button class="pill-btn" id="btn-purge-storage-trash">清空列表</button>
-</div>
-</div>
-<div class="storage-table-wrap">
-<table class="storage-table">
-<thead>
-<tr><th>来源 / Key</th><th>类别 / 文件夹</th><th>体积 / 删除时间</th><th>操作</th></tr>
-</thead>
-<tbody id="storage-trash-body"></tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- ==================== MODAL: HELP & ARCHITECTURE ==================== -->
-<div aria-label="使用与开发手册" aria-modal="true" class="modal-backdrop" id="modal-help" role="dialog">
-<div class="modal-dialog handbook-dialog">
-<div class="modal-head handbook-head">
-<div class="handbook-head-left">
-<span class="modal-title">使用与开发手册</span>
-<span class="handbook-ver-pill">Engine v<span data-bind-ver="engine">2.5.1</span> · Schema v<span data-bind-ver="schema">1.1.2</span></span>
-</div>
-<div class="handbook-head-right">
-<div aria-label="手册视角切换" class="segmented" role="tablist">
-<button aria-selected="true" class="active" data-help-mode="user" role="tab" type="button">用户手册</button>
-<button aria-selected="false" data-help-mode="dev" role="tab" type="button">开发者文档</button>
-</div>
-<button aria-label="关闭" class="icon-btn" data-close-modal="modal-help">✕</button>
-</div>
-</div>
-<div class="handbook-shell">
-<nav aria-label="手册章节导航" class="handbook-nav" id="handbook-nav"></nav>
-<div class="handbook-content" id="handbook-content"></div>
-</div>
-<div class="handbook-about-bar" id="handbook-about-bar"></div>
-</div>
-</div>
-<div class="ref-tooltip" id="ref-tooltip" style="display: none; top: 364.713px; left: 1038.8px;"></div>
-<button class="ref-back-btn" id="ref-back-btn">↩ 返回引用处</button>
-<!-- ==================== MODAL: CONFIRM CLEAR ALL STORAGE ==================== -->
-<div aria-label="确认清空全部缓存" aria-modal="true" class="modal-backdrop" id="modal-confirm-clear" role="dialog">
-<div class="modal-dialog" style="max-width:420px;">
-<div class="modal-head">
-<span class="modal-title">确认清空全部本地缓存</span>
-<button aria-label="关闭" class="icon-btn" data-close-modal="modal-confirm-clear">✕</button>
-</div>
-<div class="modal-body">
-<div style="font-size:12.5px;line-height:1.6;color:var(--text-secondary);">
+  <div id="modal-quick-tags" data-feature="local_fs" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="快捷修改分类标签">
+    <div class="modal-dialog" style="max-width:500px;">
+      <div class="modal-head">
+        <span class="modal-title">快捷修改分类标签</span>
+        <button class="icon-btn" data-close-modal="modal-quick-tags" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="quick-tags-doc-title" style="font-size:13px;font-weight:600;color:var(--text-primary);line-height:1.45;"></div>
+        <div class="bf-field">
+          <label class="bf-label" for="quick-tags-input">分类标签（逗号分隔，写入 meta.subjects）</label>
+          <input id="quick-tags-input" class="bf-input" type="text" placeholder="例如：astro-ph.CO, hep-ph, gr-qc" autocomplete="off">
+        </div>
+        <div id="quick-tags-suggest-wrap" style="display:none;">
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">书库已有标签（点击快速增删）：</div>
+          <div id="quick-tags-suggestions" class="quick-tags-suggest"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">保存后会原地更新对应本地资源包内的 <code>doc.json</code>，其余图片、批注与离线依赖均保持不变。</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+          <button class="pill-btn" type="button" data-close-modal="modal-quick-tags">取消</button>
+          <button id="btn-quick-tags-save" class="pill-btn primary" type="button">保存并覆盖资源包</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FIGURE LIGHTBOX ==================== -->
+  <div id="modal-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="图表放大预览">
+    <div class="modal-dialog lightbox-dialog">
+      <div class="modal-head">
+        <span id="lightbox-title" class="modal-title">Figure Preview</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-lb-out" class="icon-btn" title="缩小 (-)" aria-label="缩小">−</button>
+          <span id="lb-zoom-label" style="font-family:var(--font-mono);font-size:12px;min-width:44px;text-align:center;color:var(--text-secondary);">100%</span>
+          <button id="btn-lb-in" class="icon-btn" title="放大 (+)" aria-label="放大">+</button>
+          <button id="btn-lb-reset" class="pill-btn" title="重置缩放与位置">重置</button>
+          <button class="icon-btn" data-close-modal="modal-lightbox" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="lightbox-stage" class="lightbox-stage">
+          <div id="lightbox-canvas" class="lightbox-canvas"></div>
+          <span class="lightbox-hint">滚轮缩放 · 拖动平移 · 双击重置</span>
+        </div>
+        <div id="lightbox-caption" style="font-size:13px;line-height:1.6;color:var(--text-secondary);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTEXT MENU & QUICK TERM MODAL ==================== -->
+  <div id="text-context-menu" class="ctx-menu" role="menu" aria-label="选中文本操作" style="left: 1316px; top: 400px;">
+    <div id="ctx-preview" class="ctx-preview">“每条曲线的归一化可任选一个与质量无关的因子，其相对质量依赖保持不变。”</div>
+    <button class="ctx-item" data-ctx-action="highlight" style="display: flex;">🖍️ 高亮文本</button>
+    <button class="ctx-item" data-ctx-action="underline" style="display: flex;">〰️ 添加下划线</button>
+    <button id="ctx-remove-ann" class="ctx-item danger" data-ctx-action="remove-ann" style="display:none;">🗑️ 清除此处高亮/画线</button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item" data-ctx-action="glossary" style="display: flex;">📖 添加到术语表</button>
+    <button class="ctx-item" data-ctx-action="note" style="display: flex;">💬 引用并添加批注</button>
+    <button id="ctx-copy-latex" class="ctx-item" data-ctx-action="copy-latex" style="display:none;">∑ 复制公式 LaTeX</button>
+    <button id="ctx-copy-text" class="ctx-item" data-ctx-action="copy" style="display: flex;">📋 复制选中文本</button>
+  </div>
+
+  <div id="modal-quick-term" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="添加到术语表">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-head">
+        <span class="modal-title">添加到术语表</span>
+        <button class="icon-btn" data-close-modal="modal-quick-term" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">英文术语</label>
+          <input id="qt-en" class="search-input" placeholder="如 free-streaming">
+          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">中文标准译名</label>
+          <input id="qt-zh" class="search-input" placeholder="如 自由流">
+          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">简短注释（可选）</label>
+          <input id="qt-desc" class="search-input" placeholder="定义或语境说明">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button class="pill-btn" data-close-modal="modal-quick-term">取消</button>
+          <button id="btn-qt-save" class="pill-btn primary">保存并高亮</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOCAL STORAGE MANAGER ==================== -->
+  <div id="modal-storage" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="本地存储管理">
+    <div class="modal-dialog" style="max-width:780px;">
+      <div class="modal-head">
+        <span class="modal-title">本地存储管理</span>
+        <button class="icon-btn" data-close-modal="modal-storage" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="storage-meta-grid" class="storage-meta-grid"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--text-secondary);">localStorage</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-discard-doc-cache" class="pill-btn">放弃本页缓存</button>
+              <button id="btn-clear-all-storage" class="pill-btn" style="color:var(--accent);border-color:var(--accent-ring);">清空 localStorage</button>
+            </div>
+          </div>
+          <div class="storage-table-wrap">
+            <table class="storage-table">
+              <thead>
+                <tr><th>Key</th><th>类别</th><th>体积</th><th>操作</th></tr>
+              </thead>
+              <tbody id="storage-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="storage-preview-wrap" style="display:none;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="storage-preview-title" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text-primary);"></span>
+            <button id="btn-close-storage-preview" class="pill-btn" style="height:24px;font-size:11.5px;">收起预览</button>
+          </div>
+          <pre id="storage-preview-pre" class="pre-block" style="max-height:220px;"></pre>
+        </div>
+        <div id="storage-idb-section" data-feature="local_fs" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--text-secondary);">IndexedDB</span>
+            <button id="btn-clear-idb" class="pill-btn" style="color:var(--accent);border-color:var(--accent-ring);">清空 IndexedDB</button>
+          </div>
+          <div class="storage-table-wrap">
+            <table class="storage-table">
+              <thead>
+                <tr><th>数据库 / 键</th><th>已记忆文件夹</th><th>授权状态</th><th>操作</th></tr>
+              </thead>
+              <tbody id="storage-idb-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="storage-trash-section" style="display:none;flex-direction:column;gap:8px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--border-hairline);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:12.5px;font-weight:700;color:var(--text-primary);">本次会话已删除</span>
+              <span id="storage-trash-count" class="storage-pill current">0 项</span>
+              <span style="font-size:11.5px;color:var(--text-muted);">仅存于当前页面内存，退出或刷新页面前可随时恢复</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-restore-all-storage" class="pill-btn" style="color:var(--accent);border-color:var(--accent-ring);">全部恢复</button>
+              <button id="btn-purge-storage-trash" class="pill-btn">清空列表</button>
+            </div>
+          </div>
+          <div class="storage-table-wrap">
+            <table class="storage-table">
+              <thead>
+                <tr><th>来源 / Key</th><th>类别 / 文件夹</th><th>体积 / 删除时间</th><th>操作</th></tr>
+              </thead>
+              <tbody id="storage-trash-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HELP & ARCHITECTURE ==================== -->
+  <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="使用与开发手册">
+    <div class="modal-dialog handbook-dialog">
+      <div class="modal-head handbook-head">
+        <div class="handbook-head-left">
+          <span class="modal-title">使用与开发手册</span>
+          <span class="handbook-ver-pill">Engine v<span data-bind-ver="engine">2.5.1</span> · Schema v<span data-bind-ver="schema">1.1.2</span></span>
+        </div>
+        <div class="handbook-head-right">
+          <div class="segmented" role="tablist" aria-label="手册视角切换">
+            <button type="button" data-help-mode="user" class="active" role="tab" aria-selected="true">用户手册</button>
+            <button type="button" data-help-mode="dev" role="tab" aria-selected="false">开发者文档</button>
+          </div>
+          <button class="icon-btn" data-close-modal="modal-help" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="handbook-shell">
+        <nav id="handbook-nav" class="handbook-nav" aria-label="手册章节导航"></nav>
+        <div id="handbook-content" class="handbook-content"></div>
+      </div>
+    <div id="handbook-about-bar" class="handbook-about-bar"></div>
+    </div>
+  </div>
+  
+
+  <div id="ref-tooltip" class="ref-tooltip" style="display: none; top: 364.713px; left: 1038.8px;"></div>
+  <div id="ref-back-btn" class="ref-back-btn" role="group" aria-label="返回引用处"><button id="ref-back-jump" class="ref-back-jump" type="button">↩ 返回引用处</button><button id="ref-back-close" class="ref-back-close" type="button" title="关闭（Esc）" aria-label="关闭返回引用处按钮">✕</button></div>
+
+  <!-- ==================== MODAL: CONFIRM CLEAR ALL STORAGE ==================== -->
+  <div id="modal-confirm-clear" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="确认清空全部缓存">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-head">
+        <span class="modal-title">确认清空全部本地缓存</span>
+        <button class="icon-btn" data-close-modal="modal-confirm-clear" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px;line-height:1.6;color:var(--text-secondary);">
           此操作将永久删除当前浏览器中<strong>所有文档的未导出缓存</strong>、全局外观偏好与自定义提示词，且无法撤销。
         </div>
-<label for="confirm-clear-input" style="font-size:12px;font-weight:600;color:var(--text-primary);">
+        <label for="confirm-clear-input" style="font-size:12px;font-weight:600;color:var(--text-primary);">
           请输入 <code style="font-family:var(--font-mono);color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:4px;">CLEAR</code> 以确认：
         </label>
-<input autocomplete="off" class="search-input" id="confirm-clear-input" placeholder="输入 CLEAR" style="font-family:var(--font-mono);" type="text"/>
-<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-<button class="pill-btn" data-close-modal="modal-confirm-clear">取消</button>
-<button class="pill-btn primary" disabled="" id="btn-confirm-clear-exec" style="opacity:0.45;cursor:not-allowed;">确认清空全部</button>
-</div>
-</div>
-</div>
-</div>
-<!-- ==================== MODAL: DEV IDEAS & TODO ==================== -->
+        <input id="confirm-clear-input" class="search-input" type="text" autocomplete="off" placeholder="输入 CLEAR" style="font-family:var(--font-mono);">
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button class="pill-btn" data-close-modal="modal-confirm-clear">取消</button>
+          <button id="btn-confirm-clear-exec" class="pill-btn primary" disabled="" style="opacity:0.45;cursor:not-allowed;">确认清空全部</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<!-- ==================== MODAL: SCHEMA VERSION MISMATCH ==================== -->
+  <!-- ==================== MODAL: DEV IDEAS & TODO ==================== -->
+  <div id="modal-dev-todo" data-feature="devlog" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="开发日志">
+    <div class="modal-dialog" style="max-width:640px;">
+      <div class="modal-head handbook-head">
+        <div class="handbook-head-left">
+          <span class="modal-title">开发日志</span>
+        </div>
+        <div class="handbook-head-right">
+          <div class="segmented" role="tablist" aria-label="开发日志切换">
+            <button type="button" data-devlog-tab="todo" class="active" role="tab" aria-selected="true">TODO</button>
+            <button type="button" data-devlog-tab="roadmap" role="tab" aria-selected="false" class="">ROADMAP</button>
+            <button type="button" data-devlog-tab="changelog" role="tab" aria-selected="false" class="">CHANGELOG</button>
+          </div>
+          <button class="icon-btn" data-close-modal="modal-dev-todo" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
 
-<div aria-hidden="true" class="rail-width-badge" id="rail-width-badge"></div>
-<div class="ubr-float-tip" id="ubr-float-tip" role="tooltip"></div>
-<div aria-label="选中文本快捷操作" class="mobile-sel-bar" id="mobile-sel-bar" role="toolbar">
-<button class="mobile-sel-btn" data-msel-action="highlight" type="button">高亮</button>
-<button class="mobile-sel-btn" data-msel-action="underline" type="button">下划线</button>
-<button class="mobile-sel-btn" data-msel-action="term" type="button">加术语</button>
-<button class="mobile-sel-btn" data-msel-action="note" type="button">批注</button>
-<button class="mobile-sel-btn" data-msel-action="copy" type="button">复制</button>
-</div>
-<div class="toast-stack" id="toast-stack"></div>
-<!-- =========================================================================
+        <div class="devlog-pane active" data-devlog-pane="todo">
+          <div style="font-size:12px;line-height:1.55;color:var(--text-muted);">
+            记录随时冒出的改进思路与待办事项。输入时自动保存至 <code>ubr_v1:global:dev_todo</code>，派生 Matrix 母文件时会一并固化内嵌。
+          </div>
+          <textarea id="dev-todo-editor" class="form-textarea" style="min-height:250px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;resize:vertical;" placeholder="- [ ] 待办事项 1
+- [ ] 待办事项 2"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="dev-todo-status" style="font-size:11.5px;color:var(--text-muted);">已自动保存至 ubr_v1:global:dev_todo</span>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-dev-todo-copy" class="pill-btn" type="button">复制</button>
+              <button id="btn-dev-todo-clear" class="pill-btn" type="button">清空</button>
+              <button class="pill-btn primary" data-close-modal="modal-dev-todo" type="button">完成</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="devlog-pane" data-devlog-pane="roadmap">
+          <div style="font-size:12px;line-height:1.55;color:var(--text-muted);">
+            维护项目近期、中期与远期演进路线图。自动保存至 <code>ubr_v1:global:roadmap</code>，派生 Matrix 母文件时随母体带走。
+          </div>
+          <textarea id="dev-roadmap-editor" class="form-textarea" style="min-height:250px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;resize:vertical;"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="dev-roadmap-status" style="font-size:11.5px;color:var(--text-muted);">已载入</span>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-dev-roadmap-copy" class="pill-btn" type="button">复制</button>
+              <button id="btn-dev-roadmap-reset" class="pill-btn" type="button">恢复默认</button>
+              <button class="pill-btn primary" data-close-modal="modal-dev-todo" type="button">完成</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="devlog-pane" data-devlog-pane="changelog">
+          <div style="font-size:12px;line-height:1.55;color:var(--text-muted);">
+            Universal Bilingual Reader 引擎与数据协议演进历史（派生低等级文件时自动物理剔除）。
+          </div>
+          <div id="dev-changelog-view" class="cl-timeline"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+    
+  
+
+  <!-- ==================== MODAL: SCHEMA VERSION MISMATCH ==================== -->
+  <div id="modal-schema-mismatch" data-feature="import" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="数据协议版本迁移确认">
+    <div class="modal-dialog" style="max-width:460px;">
+      <div class="modal-head">
+        <span class="modal-title">数据协议版本迁移确认</span>
+        <button class="icon-btn" data-close-modal="modal-schema-mismatch" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="schema-mismatch-msg" style="font-size:12.5px;line-height:1.65;color:var(--text-secondary);"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button id="btn-schema-mismatch-cancel" class="pill-btn" data-close-modal="modal-schema-mismatch">取消导入</button>
+          <button id="btn-schema-mismatch-force" class="pill-btn primary">确认迁移并导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rail-width-badge" class="rail-width-badge" aria-hidden="true"></div>
+  <div id="ubr-float-tip" class="ubr-float-tip" role="tooltip"></div>
+  <div id="mobile-sel-bar" class="mobile-sel-bar" role="toolbar" aria-label="选中文本快捷操作">
+    <button type="button" class="mobile-sel-btn" data-msel-action="highlight">高亮</button>
+    <button type="button" class="mobile-sel-btn" data-msel-action="underline">下划线</button>
+    <button type="button" class="mobile-sel-btn" data-msel-action="term">加术语</button>
+    <button type="button" class="mobile-sel-btn" data-msel-action="note">批注</button>
+    <button type="button" class="mobile-sel-btn" data-msel-action="copy">复制</button>
+  </div>
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- =========================================================================
        EMBEDDED PAPER DATA PAYLOAD (Replaceable by any external AI / script!)
        Compact reference baseline excerpted from https://arxiv.org/html/2611.07578v1
        ========================================================================= -->
-<script id="paper-data" type="application/json">
+  <script id="paper-data" type="application/json">
 {
   "schemaVersion": "1.1.1",
   "meta": {
@@ -5060,14 +5360,15 @@
   "references": []
 }
 </script>
-<!-- Initial Persisted Notes & Annotations Payload (Updated automatically on HTML export) -->
-<script id="paper-notes" type="application/json">[]</script>
-<script id="paper-annotations" type="application/json">[]</script>
 
-
-
-
-<script id="paper-prefs" type="application/json">{
+  <!-- Initial Persisted Notes & Annotations Payload (Updated automatically on HTML export) -->
+  <script id="paper-notes" type="application/json">[]</script>
+  <script id="paper-annotations" type="application/json">[]</script>
+  <script id="paper-schema" data-feature="schema_docs" type="application/json">{}</script>
+  <script id="paper-dev-todo" data-feature="devlog" type="application/json">""</script>
+  <script id="paper-roadmap" data-feature="devlog" type="application/json">"# Universal Bilingual Reader — ROADMAP\n\n## 已完成（v2.0 – v2.2）\n- [x] Matrix → Codex / Atlas → Leaf 四级派生架构与物理裁剪引擎\n- [x] ubr_v1: 纯净存储命名空间与版本化导出命名\n- [x] Atlas 单页书库首页（搜索 / 标签 / 排序 / 返回书库 / 合并式文档切换器）\n- [x] GitHub Actions Clean-Room 自动扫描 library/ 生成 catalog.json（含 updates/ 纯净发布流）\n- [x] Dev Log 三 Tab（TODO / ROADMAP / CHANGELOG 分级纵向时间轴）\n- [x] 同坐标三模式侧栏开关（常驻 / 自动 / 隐藏）与左右 48px 顶栏对齐\n- [x] 纯前端本地书库文件夹挂载（File System Access API + IndexedDB，自动降级 webkitdirectory）\n\n## 近期规划（v2.3+）\n- [ ] 全文双语检索（Ctrl+F 面板，支持跨公式与术语高亮跳转）\n- [ ] 新增 Proof（校对审阅版）等级：支持段落级译文对比与修订标记\n- [ ] 阅读进度云端同步（可选导出/导入阅读进度快照 JSON）\n\n## 远期构想\n- [ ] Folio（多篇合订本）派生形态\n- [ ] 划词调用本地/自定义词典 API 扩展插件"</script>
+  <script id="paper-changelog" data-feature="devlog" type="application/json">[{"version": "2.6.2", "schema": "1.1.2", "date": "2026-12-19", "level": "patch", "title": "顶栏阅读进度条、左栏脚部实时页码进度与全视图吸顶标题栏", "items": ["将阅读进度条从左栏移至顶栏底边全宽极细主题色条（2px），收起左右侧栏时依然常驻可见。", "左栏脚部升级为实时阅读进度与等效页码显示（如 42% · 12/28 页），鼠标悬停可查看完整章节、对齐块与估算明细。", "正文吸顶条升级为文章标题栏（双语并排左英文右中文，英文/中文单语与双语竖排模式均自动适配单栏显示），支持公式渲染与点击回到顶部。"]}, {"version": "2.6.1", "schema": "1.1.2", "date": "2026-12-19", "level": "patch", "title": "等效页数估算、参考文献排版与提示词规范升级、返回引用处可关闭", "items": ["新增文章等效页数自动估算（按正文词/字数、图表、公式、代码块与参考文献加权计算），不依赖 PDF 页数元数据，在书架卡片、文章文头与 sync_ubr.bat 索引中统一展示（~XX 页，悬停查看明细），书架支持按篇幅排序。", "附录 References 渲染升级：保留 [num] 编号前缀，采用悬挂缩进网格排版，并自动将 arXiv:xxxx.xxxxx 编号转为可点击外链。", "升级内置 AI 解析提示词（DEFAULT_SCHEMA_DOCS）：规范新包正文采用作者-年份引用格式（每条独立锚点）、附录统一天体/物理期刊风格 A、明确 notice/quote 边界，并强制要求翻译后主动汇报上游缺失或异常块。", "底部悬浮「↩ 返回引用处」按钮升级为双段式胶囊（左侧跳转 + 右侧 ✕ 关闭），并支持按 Esc 键一键关闭。", "顺手修复 v2.6.0 更新日志条目字段名，恢复时间线详情展示。"]}, {"version": "2.6.0", "schema": "1.1.2", "date": "2026-12-19", "level": "minor", "title": "架构特性解耦与 Google Drive 只读云盘书库（纯 Web Atlas + 纯本地 Codex）", "items": ["将旧 @FEAT:site 物理拆分为 @FEAT:library（通用书架）、@FEAT:local_fs（本地目录挂载与读写）与 @FEAT:gdrive（Google Drive 只读接入）三个正交模块。", "Atlas 升级为个人纯 Web 只读云盘外壳（支持 GIS OAuth2 drive.readonly、云端 catalog.json 秒开与 .zip 兜底，保留单篇 Leaf 导出，物理剔除本地目录与旧同源静态托管代码）。", "Codex 升级为纯本地离线版（保留本地目录挂载 + 内嵌单篇论文双兼容模式，100% 物理剔除云盘与网络代码）。", "支持云端流式下载进度条、未检测到 catalog.json 提示条、解压子目录读取，以及双端刷新自动保留当前论文页（#local= / #gdrive= + sessionStorage 临时会话令牌）。", "配套根目录一体化脚本 sync_ubr.bat（Batch+Python 单文件），一键完成 library/catalog.json 生成与 GitHub Pages 外壳同步。"]}, {"version": "2.5.2", "schema": "1.1.2", "date": "2026-12-17", "level": "patch", "title": "资源包 ZIP 稳定化无版本号命名规范", "items": ["导出论文资源包（ZIP）默认命名统一简化为 ubr-<docId>.zip（纯净发布包为 ubr-<docId>-leaf.zip），移除文件名中的 -sX.Y.Z 协议版本后缀，避免原地协议升级后文件名与包内 doc.json 版本错位，并保持线上 ?doc= 分享链接与 Git 历史长期稳定。", "同步更新内置 AI 提示词、打包规范与用户手册中的资源包命名说明（完全兼容读取历史带 -sX.Y.Z 后缀的旧资源包）。"]}, {"version": "2.5.1", "schema": "1.1.2", "date": "2026-12-15", "level": "patch", "title": "表格不折行与极窄内阴影溢出提示、抓手拖动光标、公式括号归一化与安全行内 Markdown", "items": ["书库首页各分类标签及「全部」按钮新增篇数角标显示。", "表格默认一律不强制换行（width: max-content + td white-space: nowrap），并与公式块统一采用极窄 14px 内阴影溢出提示，滚至尽头自动隐藏、不遮挡边缘内容。", "超宽可横向滚动的公式与表格在空白处显示抓手光标（grab / dragging 时切 grabbing），文字与公式字符正上方保留 I 型选字光标。", "公式块右侧编号自动归一化补全圆括号（已有括号不重复嵌套）；修复点击批注「定位 ↗」跳转后批注列表滚动位置回顶的问题。", "正文、图注、表注、表格单元格与 notice 块支持公式外安全解析 Markdown **加粗** 与 *斜体*（自动避开 LaTeX 公式、HTML 标签与行内代码）。"]}, {"version": "2.5.0", "schema": "1.1.2", "date": "2026-12-11", "level": "minor", "title": "本地资源包原地覆写与协议升级、目录页右键菜单与新标签页打开、公式防重叠与段间衔接协议", "items": ["本地书库挂载打通按需读写权限（File System Access API）：导出 ZIP 卡片新增独立的「覆盖原包」按钮，支持直接原地写回原 .zip 文件，免去下载后手动替换。", "目录页新增 Ctrl + 单击在新标签页打开（在线模式走 ?doc=，本地模式通过 #local= 与 IndexedDB 自动恢复打开）以及自定义右键菜单，支持快捷修改分类标签（meta.subjects）并原地覆写、以及单篇/批量将旧协议资源包原地升级至最新协议 v1.1.2。", "重构公式块为 Flex 横向布局（彻底消除超宽公式与编号重叠），并在超宽公式的溢出侧动态显示柔和灰色渐变示意区域（随滚动实时显隐）。", "升级至 Schema v1.1.2（完全向后兼容）：为 paragraph 与 equation 块新增可选布尔字段 continuesPrev，精准区分公式与相邻段落是否同段续写并控制虚线显隐（旧包自动启发式兜底），右栏源码表单支持三态可视化切换；开发日志图标更换为 notebook-text 风格。", "右栏批注列表新增排序功能（最新优先 / 最早优先 / 正文顺序 / 按类型），偏好持久化至本地。"]}, {"version": "2.4.0", "schema": "1.1.1", "date": "2026-11-30", "level": "minor", "title": "移动端/PWA 全面增强：状态持久化、阅读进度记忆、防遮挡选词栏与行内代码", "items": ["持久化 viewMode（全端统一）、tocLang 与 srcEditMode 至 ubr_v1:global:prefs；新增单键 LRU 阅读进度记忆（ubr_v1:global:reading_pos，上限 5 篇自动淘汰旧记录，总占约 0.3 KB），解决手机 PWA 切后台被回收后进度归零问题。", "移动端触摸屏长按选词不再弹层遮挡原文与系统选区手柄，改为底部浮出非遮挡操作栏（高亮 / 下划线 / 加术语 / 批注 / 复制）；支持手机/PWA 实体返回键逐层关闭弹窗、收起侧栏与文内历史回退。", "全系统批注分类升级为 4 个紧凑单行胶囊按钮，顺序调整为：疑问待查 · 个人笔记 · 核心结论 · 翻译待校。", "新增正文行内反引号 `code` 渲染；修复窄屏超宽公式 padding 过大与居中偏切问题（改用 safe center + 窄屏 10px 边距）；文内目录改为始终按 sections[] 自动生成；书库直接打开旧协议资源包迁移成功时补充明确提示；修复 sw.js 缓存版本号递增。"]}, {"version": "2.3.4", "schema": "1.1.1", "date": "2026-11-29", "level": "patch", "title": "自动合成文头、左栏「标题/目录」快捷入口与所点即所得编辑", "items": ["移除右栏冗余的「当前块 | 文档」切换器，改为所点即所得：点击正文标题格直接编辑文档 meta（折叠区简化为「作者信息」），点击文内目录格直接编辑 sections 章节目录；作者、单位、链接、目录等多行结构化输入框全部改为不折行横向滚动。", "左栏目录顶部新增「标题 / 目录」快捷标记条，一键直达并选中编辑；引擎支持在缺少 title 块时由 meta 自动合成文头（完全兼容旧包），并同步精简 AI 提示词（免手写 title 块与原文目录页）。"]}, {"version": "2.3.3", "schema": "1.1.1", "date": "2026-11-29", "level": "patch", "title": "右栏源码新增「当前块 / 文档」双作用域与单块高级折叠字段", "items": ["右栏「源码」顶部新增「当前块 | 文档」作用域切换：切至「文档」即可在不选块的情况下直接以表单或轻量 JSON 查看/编辑整篇 meta（docId、作者、双语单位、外部链接）与 sections 目录树。", "单块可视化表单底部新增「▸ 结构与其余字段」折叠区，展示并支持编辑 sectionId、sourceId、imageSrc 等属性，并自动预览该块所有其余未展开字段，消除表单模式信息盲区。"]}, {"version": "2.3.2", "schema": "1.1.1", "date": "2026-11-26", "level": "patch", "title": "书库卡片公式渲染、标签折叠归一化、头部瘦身与 AI 提示词源头规范", "items": ["书库卡片摘要改为安全防劈断公式截取 + CSS 两行省略，并启用 KaTeX 渲染卡片内行内公式；无 abstract 块时自动兜底取 sec-abstract 或正文首段。", "标签栏自动归一化带括号 arXiv 长名（如提取为 gr-qc）、按频次降序排列，并默认仅展示前 8 个高频标签（支持展开/收起）。", "自动去重 arXiv 来源与重复 venue 标记，超长会议/期刊名支持单行截断与悬停全称；书库首页头部与本地挂载条合并瘦身。", "同步升级内置 AI 提示词（规范 meta.venue 留空规则、meta.subjects 简短标签口径与必填 abstract 块）及 GitHub Actions 索引脚本 scripts/build_index.py。"]}, {"version": "2.3.1", "schema": "1.1.1", "date": "2026-11-25", "level": "patch", "title": "修复文内目录渲染报错与存储管理独立清空按钮", "items": ["修复文内目录渲染函数 buildInlineTocRowHtml() 误将普通对象 secNumMap 当作 Map 调用 .get() 导致的读取文献报错（secNumMap.get is not a function）。", "本地存储管理弹窗改为 localStorage 与 IndexedDB 两张表各自独立的清空按钮，职责完全隔离。"]}, {"version": "2.3.0", "schema": "1.1.1", "date": "2026-11-25", "level": "minor", "title": "文内分级目录、可视化块编辑表单与存储管理拆表", "items": ["新增文内分级目录块：自动基于 sections[] 在文头区（按 keywords → abstract → title → 顶部优先级）生成支持四视图联动、分级缩进与点击跳转的双语目录卡片；自带原生目录防重检测（含 type:\"toc\" 或文首 Contents/目录 标题时自动跳过），并在设置中提供「文内目录：自动/关闭」开关。", "右栏「源码」升级为「表单 | JSON」双模式：按当前选中块类型自动渲染免转义可视化表单（公式支持单反斜杠 LaTeX 与实时 KaTeX 预览，标题修改同步更新目录），同时保留一键切回原始 JSON。", "「本地存储管理」拆分为上下两张独立表格（localStorage 内容 与 IndexedDB 本地书库句柄），结构更清晰；开发日志图标更换为 wrench（扳手）。"]}, {"version": "2.2.4", "schema": "1.1.1", "date": "2026-11-24", "level": "patch", "title": "线上站点模式隐藏本地挂载入口", "items": ["在 http/https 线上站点环境下，自动隐藏切换器下拉菜单中的「挂载本地文件夹」、书架首页的本地挂载栏及本地引导文案，保持 GitHub Pages 站点界面纯净；本地挂载功能仅在 file:// 离线环境展示。"]}, {"version": "2.2.3", "schema": "1.1.1", "date": "2026-11-24", "level": "patch", "title": "统一本地存储管理（纳管 IndexedDB 书库句柄）与静默自动恢复", "items": ["将顶栏与弹窗标题由「本地存储管理 (localStorage)」简化为「本地存储管理」，并在列表中纳管 IndexedDB（ubr_local_fs_v1）的本地书库目录句柄（展示文件夹名、授权状态与一键清除句柄）。", "输入 CLEAR 清空全部本地存储时，同步清理 IndexedDB 中的本地书库句柄记录。", "本地打开或刷新页面时自动调用 queryPermission()，有效授权内零点击静默恢复书架；左上角按钮按协议区分（非 HTTP 且未挂载时显示「挂载」，否则始终显示「← 书库」）。"]}, {"version": "2.2.2", "schema": "1.1.1", "date": "2026-11-24", "level": "patch", "title": "顶栏下拉层级修复、左上角动态「挂载/书库」与 Matrix 无硬编码轻量化", "items": ["将 .topbar 层级提升至 z-index: 60，修复点击文献切换器打开下拉菜单时被左栏开关遮挡的问题。", "左上角导航按钮支持上下文自适应：本地非 HTTP 协议（如 file://）且未挂载本地书库时显示「挂载」（文件夹图标，点击直接挂载本地书库）；挂载或连入在线站点后自动切为「← 书库」。", "Matrix 母体工作台改为无硬编码论文的纯净空壳（embedPaper: false），打开直达书库/挂载引导页，体积大幅缩减；导出 Codex / Leaf 时仍完整内联当前阅读文献。"]}, {"version": "2.2.1", "schema": "1.1.1", "date": "2026-11-24", "level": "patch", "title": "左右顶栏对齐、无框图标统一与文档标识去边框精修", "items": ["统一左栏顶栏与右栏标签栏高度为 48px，右栏 Tab 改为等宽垂直居中，两侧开关严格水平对齐。", "左栏「全部折叠」按钮统一改为无常驻边框的透明图标样式（方案 A），与展开态左右侧栏开关风格一致。", "正文视口启用 8px 细滚动条，并将右侧栏开关统一调整至 right: 14px，收起右栏后完全避开纵向滚动条。", "移除 #topbar-paper-id 默认按钮边框，恢复实心强调色扁平胶囊质感，悬停仅微调加深底色。"]}, {"version": "2.2.0", "schema": "1.1.1", "date": "2026-11-24", "level": "minor", "title": "同坐标三模式侧栏开关、合并式文献切换器与本地书库文件夹挂载", "items": ["左右侧栏开关移出顶栏，改为工作区顶角同坐标锚定设计（展开融入侧栏顶栏，收起原地浮现），在设置中支持常驻 / 自动（顶角热区 + 上滑唤出）/ 隐藏三种模式。", "合并文献切换按钮至 #topbar-paper-id，站点或本地书库模式下点击文档标识胶囊即可下拉切篇，独立单文件模式自动退化为纯文本标识。", "开发日志（Dev Log）图标替换为更贴合版本演进语义的 git-branch 图标。", "新增纯前端「挂载本地书库文件夹」能力：优先通过 File System Access API + IndexedDB 持久化目录句柄并支持一键刷新，不支持的浏览器自动降级为 webkitdirectory 单次读取，实现纯本地 HTML 免服务器书架体验。"]}, {"version": "2.1.1", "schema": "1.1.1", "date": "2026-11-24", "level": "patch", "title": "存储命名空间、滚动/顶栏回退修复与文档规范全面对齐", "items": ["修复存储命名空间双写笔误（uubr_v1: → ubr_v1:），消除本地模式与 Atlas 站点模式之间的缓存割裂。", "恢复超长文档（>300 块）专属 content-visibility 与瞬移 6 帧 rAF 收敛跳转逻辑，移除 .reader-viewport 全局平滑滚动，并修复目录首页顶栏右侧按钮居中跑偏。", "修复开发日志 Ctrl+S 报错（updateDevTodoStatus 未定义）及顶栏 .popover-anchor 闭合标签错位。", "增强导出清理：清空所有弹窗/浮层瞬态 DOM，#paper-schema 仅在存在自定义修改时写入增量，避免固化旧版提示词；复制规范时自动展开版本占位符。", "全面同步内置 AI 提示词、打包规范、用户/开发者手册、Roadmap 与导入提示至 Engine v2.1.1 / Schema v1.1.1（doc.json、ubr- 命名、四级派生与 library/catalog.json 规范）。"]}, {"version": "2.1.0", "schema": "1.1.1", "date": "2026-11-20", "level": "minor", "title": "Atlas 单页书库站点与移动端手势体系", "items": ["Atlas 升级为自带书架首页（搜索 / 标签 / 排序）的单页站点入口 index.html，不再拆分独立 reader.html。", "书架首页采用纯 CSS 隐藏空侧栏与文内控件（不污染侧栏状态），切入文献瞬间原样恢复；返回按钮更名为「← 书库」。", "手机端采用纯手势开合左右侧栏（方案 A），顶栏移除横向滚动并按「站点 | 文内」重排左侧布局，修复窄屏模态框关闭按钮跑偏。", "动态同步 <meta name=\"theme-color\">，Android 状态栏随白纸/米黄/夜间主题实时变色；CHANGELOG 升级为分级纵向时间轴。"]}, {"version": "2.0.1", "schema": "1.1.1", "date": "2026-11-20", "level": "patch", "title": "资源包 doc.json 去论文味与导出弹窗精修", "items": ["资源包主数据由 paper.json 更名为 doc.json（导入器、Atlas 与 build_index.py 保留 [compat <= 1.1.0] 兼容 paper.json）。", "版本号与北京时间构建戳收敛至 <head> <meta> 单一事实源，? 手册底部新增 About 状态栏。", "导出弹窗升级为自定义 Tier 下拉（逐项内置上角标 ? 能力对比表）与 2×2 紧凑复选框；开发日志与排版设置更换语义图标。"]}, {"version": "2.0.0", "schema": "1.1.0", "date": "2026-11-20", "level": "major", "title": "Universal Bilingual Reader 四级派生架构与纯净存储", "items": ["正式确立品牌名 Universal Bilingual Reader，存储命名空间切换至纯净 ubr_v1:（彻底移除旧版 br_v1 / ab_v2 兼容代码）。", "引入声明式 TIER_SPECS 与 @FEAT 物理裁剪引擎：支持 Matrix → Codex / Atlas → Leaf 四级不可逆派生。", "新增 Dev Log 三 Tab（TODO / ROADMAP / CHANGELOG）与 GitHub Actions 干净室自动部署工作流（updates/ 丢包自动更新）。"]}, {"version": "1.6.1", "schema": "1.1.0", "date": "2026-11-20", "level": "patch", "title": "移动端侧栏滑动关闭与顶栏顺序统一", "items": ["小屏侧栏支持指尖横向滑动跟手关闭；小屏折叠菜单补齐 SVG 图标与分界线，桌面端与移动端按钮顺序统一。"]}, {"version": "1.6.0", "schema": "1.1.0", "date": "2026-11-20", "level": "minor", "title": "Schema v1.1.0 结构化文头与摘要卡片", "items": ["升级 meta.authors[] 与 meta.affiliations[] 结构化渲染（不含邮箱），规范 title.sectionId = null。", "赋予 abstract 块专属学术摘要卡片样式；引擎回归忠实首块章节锚点规则。"]}, {"version": "1.5.2", "schema": "1.0.1", "date": "2026-11-19", "level": "patch", "title": "修复超长文档长距离跳转中途停顿", "items": ["移除 .reader-viewport 的 CSS scroll-behavior: smooth，瞬移改用 behavior: \"instant\" + 6 帧 rAF 收敛循环，统一回到顶部按钮。"]}, {"version": "1.5.1", "schema": "1.0.1", "date": "2026-11-19", "level": "patch", "title": "超长文档渲染阈值与跨屏跳转策略优化", "items": ["限定 content-visibility: auto 仅在超长文档（blocks.length > 300）启用，保留图片 loading=\"lazy\" 并引入跨屏瞬移阈值。"]}, {"version": "1.5.0", "schema": "1.0.1", "date": "2026-11-19", "level": "minor", "title": "大型文档性能与体积优化", "items": ["SVG 改用 UTF-8 纯文本编码存储，启用 KaTeX 视口懒渲染（IntersectionObserver），大图与 PDF 运行时转为 Blob URL 管理，导出 HTML 支持可选 WebP 压缩。"]}, {"version": "1.4.1", "schema": "1.0.1", "date": "2026-11-19", "level": "patch", "title": "入口协议升轨门禁与 ZIP 资源去重", "items": ["导入统一经 migrateAndValidatePaperData() 自动迁移至最新协议并严格校验，废弃原样强制导入；规范化 ZIP 图片路径去重输出至 assets/。"]}, {"version": "1.4.0", "schema": "1.0.1", "date": "2026-11-19", "level": "minor", "title": "四层通用化扩展与发布版物理压缩", "items": ["定位由 arXiv 专用扩展至通用双语文档精读器（支持 PDF、LaTeX、书籍、技术文档与网页），新增 code / quote 块。", "引入发布模式 HTML 物理裁剪与 CSS/JS 安全压缩流水线，支持按需内嵌 KaTeX + JSZip 离线依赖。"]}, {"version": "1.3.3", "schema": "1.0.0", "date": "2026-11-18", "level": "patch", "title": "方案 A 阳刻动态 SVG Favicon", "items": ["Favicon 升级为「方案 A（阳刻 · 极简双栏书页）」，实时同步主题强调色并针对暗色模式自动适配亮度。"]}, {"version": "1.3.0", "schema": "1.0.0", "date": "2026-11-18", "level": "minor", "title": "内置双视角手册与七彩主题系统", "items": ["新增内置「用户手册 / 开发者文档」双视角弹窗（左侧吸顶导航 + Scroll-Spy）。", "支持七彩强调色预设与自定义取色器、英/中独立系统字体切换（彻底移除远程字体 CDN）。"]}, {"version": "1.2.0", "schema": "1.0.0", "date": "2026-11-18", "level": "minor", "title": "三栏布局、增量缓存与图文灯箱", "items": ["完善三栏可拖拽布局、delta-v1 增量本地缓存与存储管理面板。", "新增图片灯箱无损缩放拖拽、共享/独立图文公式模式、树状无限级章节补号及引用悬浮预览卡片。"]}, {"version": "1.0.0", "schema": "1.0.0", "date": "2026-11-17", "level": "major", "title": "首个离线单文件英中双语精读器原型", "items": ["确立 TiddlyWiki 风格单文件 HTML 离线模型，支持双语并排/竖排/单语阅读、KaTeX 公式渲染、划词高亮、批注术语与 ZIP/JSON 导入导出。"]}]</script>
+  <script id="paper-prefs" type="application/json">{
   "theme": "light",
   "accentColor": "#b31b1b",
   "fontEn": "serif",
@@ -5089,7 +5390,8 @@
   "srcEditMode": "form",
   "noteSort": "newest"
 }</script>
-<script>
+
+  <script>
     (function () {
       "use strict";
 
@@ -5100,7 +5402,7 @@
         if (ev && ev.message) console.warn("[ArxivBilingualReader] Guarded error:", ev.message);
       });
 
-      const ENGINE_VERSION = (document.querySelector('meta[name="reader-engine-version"]')?.getAttribute("content") || "2.6.0").trim();
+      const ENGINE_VERSION = (document.querySelector('meta[name="reader-engine-version"]')?.getAttribute("content") || "2.6.2").trim();
       const READER_TIER = "atlas";
       const SCHEMA_VERSION = (document.querySelector('meta[name="paper-schema-version"]')?.getAttribute("content") || "1.1.2").trim();
       const BUILT_AT = (document.querySelector('meta[name="reader-built-at"]')?.getAttribute("content") || "").trim();
@@ -6629,8 +6931,14 @@
             || (sp === "toc" && state.selectedBlockId === "__inline_toc__");
           btn.classList.toggle("active", isAct);
         });
-        document.getElementById("toc-stats").textContent =
-          `${sections.length} 章节 · ${(state.paper.blocks || []).length} 对齐块`;
+        const estForToc = estimatePaperPages(state.paper);
+        state.docEstPages = estForToc;
+        const tocStatsEl = document.getElementById("toc-stats");
+        if (tocStatsEl) {
+          const baseStat = `${sections.length} 章节 · ${(state.paper.blocks || []).length} 对齐块`;
+          tocStatsEl.title = estForToc.detail ? `${baseStat} · ${estForToc.detail}` : baseStat;
+        }
+        updateReadingProgress();
 
         const foldAllBtn = document.getElementById("btn-toc-fold-all");
         if (foldAllBtn) {
@@ -6808,6 +7116,81 @@
         return false;
       }
 
+      function estimatePaperPages(paper) {
+        if (!paper || typeof paper !== "object") return { pages: 0, detail: "" };
+        const stripHtml = (s) => String(s || "").replace(/<[^>]+>/g, " ");
+        const blocks = Array.isArray(paper.blocks) ? paper.blocks : [];
+        let enWords = 0;
+        let zhChars = 0;
+        let figCount = 0;
+        let eqCount = 0;
+        let codeCount = 0;
+        const countEn = (s) => {
+          const m = stripHtml(s).match(/[A-Za-z0-9]+(?:['’.-][A-Za-z0-9]+)*/g);
+          return m ? m.length : 0;
+        };
+        const countZh = (s) => {
+          const m = stripHtml(s).match(/[\u4e00-\u9fff]/g);
+          return m ? m.length : 0;
+        };
+        blocks.forEach((b) => {
+          if (!b || typeof b !== "object") return;
+          const t = b.type;
+          if (t === "title" || t === "toc") return;
+          if (t === "figure" || t === "table") {
+            figCount++;
+            enWords += countEn(b.captionEn);
+            zhChars += countZh(b.captionZh);
+            return;
+          }
+          if (t === "equation") {
+            eqCount++;
+            enWords += countEn(b.noteEn);
+            zhChars += countZh(b.noteZh);
+            return;
+          }
+          if (t === "code") {
+            codeCount++;
+            enWords += countEn(b.captionEn);
+            zhChars += countZh(b.captionZh);
+            return;
+          }
+          if (t === "list") {
+            enWords += countEn(b.introEn) + (Array.isArray(b.itemsEn) ? countEn(b.itemsEn.join(" ")) : 0);
+            zhChars += countZh(b.introZh) + (Array.isArray(b.itemsZh) ? countZh(b.itemsZh.join(" ")) : 0);
+            return;
+          }
+          enWords += countEn(b.en);
+          zhChars += countZh(b.zh);
+        });
+        const refCount = Array.isArray(paper.references) ? paper.references.length : 0;
+        if (!enWords && !zhChars && !figCount && !eqCount && !codeCount && !refCount) {
+          return { pages: 0, detail: "" };
+        }
+        const useEn = enWords >= 80 || !zhChars;
+        const textPages = useEn ? (enWords / 600) : (zhChars / 1000);
+        const rawPages = textPages + figCount * 0.35 + eqCount * 0.08 + codeCount * 0.15 + refCount * 0.04;
+        const pages = Math.max(1, Math.round(rawPages));
+        const parts = [useEn ? `约 ${enWords.toLocaleString("en-US")} 英文词` : `约 ${zhChars.toLocaleString("en-US")} 中文字`];
+        if (figCount) parts.push(`${figCount} 图表`);
+        if (eqCount) parts.push(`${eqCount} 公式`);
+        if (codeCount) parts.push(`${codeCount} 代码块`);
+        if (refCount) parts.push(`${refCount} 文献`);
+        return { pages, detail: `估算等效页数（${parts.join(" · ")}）` };
+      }
+
+      function formatRefItemHtml(rawText) {
+        const escaped = escapeMathHtml(rawText || "");
+        const tokenRe = /(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>)/gi;
+        const arxivRe = /\barXiv:((?:\d{4}\.\d{4,5}(?:v\d+)?)|(?:[a-z-]+(?:\.[A-Z-]+)?\/\d{7}(?:v\d+)?))/gi;
+        return escaped.split(tokenRe).map((seg, idx) => {
+          if (idx % 2 === 1) return seg;
+          return seg.replace(arxivRe, (full, id) =>
+            `<a class="ref-arxiv-link" href="https://arxiv.org/abs/${escHtml(id)}" target="_blank" rel="noopener noreferrer">${full}</a>`
+          );
+        }).join("");
+      }
+
       function renderBlocks() {
         const container = document.getElementById("blocks-container");
         const m = state.paper.meta || {};
@@ -6889,6 +7272,21 @@
           }
         }
 
+        const estDocPages = estimatePaperPages(state.paper);
+        state.docEstPages = estDocPages;
+        const stickyEnEl = document.getElementById("col-header-title-en");
+        const stickyZhEl = document.getElementById("col-header-title-zh");
+        const fullTitleTip = [m.titleEn, m.titleZh].filter(Boolean).join(" / ") || "点击回到顶部";
+        if (stickyEnEl) {
+          stickyEnEl.textContent = m.titleEn || m.titleZh || "ENGLISH · 原文";
+          stickyEnEl.title = fullTitleTip + "（点击回到顶部）";
+          renderMathInContainer(stickyEnEl);
+        }
+        if (stickyZhEl) {
+          stickyZhEl.textContent = m.titleZh || m.titleEn || "中文译文";
+          stickyZhEl.title = fullTitleTip + "（点击回到顶部）";
+          renderMathInContainer(stickyZhEl);
+        }
         const renderFrontmatterHtml = (lang) => {
           const isZh = lang === "zh";
           const titleText = isZh ? (m.titleZh || m.titleEn || "") : (m.titleEn || m.titleZh || "");
@@ -6896,6 +7294,7 @@
           if (m.venue) metaParts.push(`<span class="ltx-fm-item ltx-fm-venue">${escHtml(m.venue)}</span>`);
           if (m.sourceLabel) metaParts.push(`<span class="ltx-fm-item">${escHtml(m.sourceLabel)}</span>`);
           if (m.date) metaParts.push(`<span class="ltx-fm-item">${escHtml(m.date)}</span>`);
+          if (estDocPages.pages > 0) metaParts.push(`<span class="ltx-fm-item" title="${escHtml(estDocPages.detail)}">${isZh ? `约 ${estDocPages.pages} 页` : `~${estDocPages.pages} pp.`}</span>`);
           if (m.subjects) metaParts.push(`<span class="ltx-fm-item">${escHtml(m.subjects)}</span>`);
           const metaBarHtml = metaParts.length
             ? `<div class="ltx-frontmatter-meta">${metaParts.join('<span class="ltx-fm-sep">·</span>')}</div>`
@@ -7128,7 +7527,7 @@
               ${refs.map(r => `
                 <div class="ref-item ${state.selectedBlockId === r.id ? "is-selected" : ""}" id="${escHtml(r.id)}" data-ref-id="${escHtml(r.id)}">
                   <span class="ref-key">[${escHtml(getRefDisplayKey(r))}]</span>
-                  <span>${escapeMathHtml(r.text || "")}</span>
+                  <span class="ref-text">${formatRefItemHtml(r.text || "")}</span>
                 </div>
               `).join("")}
             </section>
@@ -7720,9 +8119,27 @@
 
       function updateReadingProgress() {
         const vp = document.getElementById("reader-viewport");
-        const maxScroll = Math.max(1, vp.scrollHeight - vp.clientHeight);
-        const pct = Math.min(100, Math.max(0, (vp.scrollTop / maxScroll) * 100));
-        document.getElementById("toc-progress-fill").style.width = pct.toFixed(1) + "%";
+        if (!vp) return;
+        const hasBlocks = Array.isArray(state.paper && state.paper.blocks) && state.paper.blocks.length > 0;
+        const maxScroll = vp.scrollHeight - vp.clientHeight;
+        let pct = 0;
+        if (hasBlocks) {
+          pct = maxScroll <= 2 ? 100 : Math.min(100, Math.max(0, (vp.scrollTop / maxScroll) * 100));
+        }
+        const fillEl = document.getElementById("topbar-progress-fill");
+        if (fillEl) fillEl.style.width = pct.toFixed(1) + "%";
+        const tocStatsEl = document.getElementById("toc-stats");
+        if (tocStatsEl) {
+          const est = state.docEstPages || estimatePaperPages(state.paper);
+          const totalPages = est && est.pages ? est.pages : 0;
+          const pctInt = Math.round(pct);
+          if (totalPages > 0) {
+            const curPage = Math.max(1, Math.min(totalPages, Math.round((pct / 100) * (totalPages - 1)) + 1));
+            tocStatsEl.textContent = `${pctInt}% · ${curPage}/${totalPages} 页`;
+          } else {
+            tocStatsEl.textContent = `${pctInt}%`;
+          }
+        }
       }
 
       /* =====================================================================
@@ -7731,6 +8148,7 @@
       const TAG_OPEN = "<" + "script";
       const TAG_CLOSE = "</" + "script>";
       const DEFAULT_SCHEMA_DOCS = {};
+      
 
       
 
@@ -8679,6 +9097,7 @@
           || blks.find(b => b.type === "paragraph" && (b.zh || b.en));
         const summaryRaw = absBlk ? (absBlk.zh || absBlk.en || "") : "";
         const summary = safeTruncateMathSummary(summaryRaw, 360);
+        const est = estimatePaperPages(parsed);
         return Object.assign({
           file: fileLabel,
           docPath,
@@ -8690,6 +9109,8 @@
           venue: String(m.venue || "").trim(),
           sourceLabel: m.sourceLabel || m.docId || "",
           date: String(m.date || ""),
+          estPages: est.pages,
+          estPagesDetail: est.detail,
           summary,
           tags: rawTags
         }, extra || {});
@@ -8946,6 +9367,8 @@
           }).sort((a, b) => {
             if (catalogSortBy === "date-asc") return String(a.date || "").localeCompare(String(b.date || ""));
             if (catalogSortBy === "title-asc") return String(a.titleEn || "").localeCompare(String(b.titleEn || ""));
+            if (catalogSortBy === "pages-asc") return (a.estPages || 999999) - (b.estPages || 999999);
+            if (catalogSortBy === "pages-desc") return (b.estPages || 0) - (a.estPages || 0);
             return String(b.date || "").localeCompare(String(a.date || ""));
           });
 
@@ -8991,6 +9414,7 @@
               const metaParts = [];
               if (it.sourceLabel) metaParts.push(`<span class="catalog-badge">${escHtml(it.sourceLabel)}</span>`);
               if (it.date) metaParts.push(`<span>${escHtml(it.date)}</span>`);
+              if (it.estPages > 0) metaParts.push(`<span class="catalog-pages" title="${escHtml(it.estPagesDetail || "按正文词数、图表、公式与参考文献加权估算")}">~${it.estPages} 页</span>`);
               const sLow = (it.sourceLabel || "").trim().toLowerCase(), vLow = (it.venue || "").trim().toLowerCase();
               if (it.venue && (!sLow || !vLow.includes(sLow))) metaParts.push(`<span>${escHtml(it.venue)}</span>`);
               if (it.authors) metaParts.push(`<span class="catalog-authors">${escHtml(it.authors)}</span>`);
@@ -9065,6 +9489,8 @@
                 <option value="date-desc"${catalogSortBy === "date-desc" ? " selected" : ""}>最新优先</option>
                 <option value="date-asc"${catalogSortBy === "date-asc" ? " selected" : ""}>最早优先</option>
                 <option value="title-asc"${catalogSortBy === "title-asc" ? " selected" : ""}>标题 A → Z</option>
+                <option value="pages-asc"${catalogSortBy === "pages-asc" ? " selected" : ""}>篇幅最短优先</option>
+                <option value="pages-desc"${catalogSortBy === "pages-desc" ? " selected" : ""}>篇幅最长优先</option>
               </select>
               <span id="catalog-stat-line" class="catalog-stat-inline"></span>
             </div>
@@ -9704,6 +10130,8 @@
                 venue: String(obj.venue || ""),
                 sourceLabel: obj.sourceLabel || "",
                 date: obj.date || (gFile.modifiedTime ? String(gFile.modifiedTime).slice(0, 10) : ""),
+                estPages: Number(obj.estPages) || 0,
+                estPagesDetail: String(obj.estPagesDetail || ""),
                 summary: String(obj.summary || ""),
                 tags: normalizeCatalogTags(Array.isArray(obj.tags) ? obj.tags : []),
                 _gdriveFileId: gFile.id,
@@ -11824,6 +12252,9 @@
         document.getElementById("btn-scroll-top").addEventListener("click", () => {
           smoothScrollViewportTo(0);
         });
+        document.querySelectorAll(".col-header-title").forEach(el => {
+          el.addEventListener("click", () => smoothScrollViewportTo(0));
+        });
         document.getElementById("reader-viewport").addEventListener("scroll", updateReadingProgress, { passive: true });
 
         // Center Blocks: Click to select, figure zoom, and Right-Click Context Menu
@@ -11888,6 +12319,7 @@
           }
           const refItem = e.target.closest(".ref-item");
           if (refItem && refItem.dataset.refId) {
+            if (e.target.closest("a[href]")) return;
             selectBlock(refItem.dataset.refId, false);
             return;
           }
@@ -11921,24 +12353,34 @@
             refTooltip.style.display = "none";
           }
         });
-        document.getElementById("ref-back-btn").addEventListener("click", () => {
-          const vp = document.getElementById("reader-viewport");
-          const origin = state.lastJumpOrigin;
-          if (origin) {
-            let originEl = null;
-            if (origin.blockId) {
-              selectBlock(origin.blockId, false);
-              originEl = document.querySelector(`.bilingual-row[data-block-id="${CSS.escape(origin.blockId)}"]`)
-                || document.querySelector(`.ref-item[data-ref-id="${CSS.escape(origin.blockId)}"]`);
+        const refBackJumpBtn = document.getElementById("ref-back-jump");
+        const refBackCloseBtn = document.getElementById("ref-back-close");
+        if (refBackJumpBtn) {
+          refBackJumpBtn.addEventListener("click", () => {
+            const vp = document.getElementById("reader-viewport");
+            const origin = state.lastJumpOrigin;
+            if (origin) {
+              let originEl = null;
+              if (origin.blockId) {
+                selectBlock(origin.blockId, false);
+                originEl = document.querySelector(`.bilingual-row[data-block-id="${CSS.escape(origin.blockId)}"]`)
+                  || document.querySelector(`.ref-item[data-ref-id="${CSS.escape(origin.blockId)}"]`);
+              }
+              if (vp && typeof origin.scrollTop === "number") {
+                smoothScrollViewportTo(origin.scrollTop, () => flashTargetElement(originEl));
+              } else {
+                flashTargetElement(originEl);
+              }
             }
-            if (vp && typeof origin.scrollTop === "number") {
-              smoothScrollViewportTo(origin.scrollTop, () => flashTargetElement(originEl));
-            } else {
-              flashTargetElement(originEl);
-            }
-          }
-          document.getElementById("ref-back-btn").classList.remove("visible");
-        });
+            document.getElementById("ref-back-btn").classList.remove("visible");
+          });
+        }
+        if (refBackCloseBtn) {
+          refBackCloseBtn.addEventListener("click", () => {
+            document.getElementById("ref-back-btn").classList.remove("visible");
+            state.lastJumpOrigin = null;
+          });
+        }
 
         const isCoarsePointer = () => Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
         const mobileSelBar = document.getElementById("mobile-sel-bar");
@@ -13224,6 +13666,11 @@
           if (e.key === "Escape") {
             document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
             settingsPop.classList.remove("open");
+            const refBackEl = document.getElementById("ref-back-btn");
+            if (refBackEl && refBackEl.classList.contains("visible")) {
+              refBackEl.classList.remove("visible");
+              state.lastJumpOrigin = null;
+            }
             return;
           }
           if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
@@ -13439,4 +13886,5 @@
       window.addEventListener("pagehide", clearBlobUrlCache);
     })();
   </script>
+
 </body></html>
